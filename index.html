@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c5cab">
+<title>รายงานความคืบหน้าโครงการ · PRO-CON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f3f0;
+    --surface: #fcfcfb;
+    --surface-2: #f0efec;
+    --border: #e2e1dc;
+    --text: #0b0b0b;
+    --text-2: #52514e;
+    --text-3: #7a7974;
+    --grid: #e7e6e1;
+    --brand: #1c5cab;
+    --series-plan: #2a78d6;
+    --series-actual: #eb6834;
+    --good: #0ca30c;  --good-ink: #006300;
+    --warning: #fab219; --warning-ink: #8a5a00;
+    --serious: #ec835a; --serious-ink: #a2401a;
+    --critical: #d03b3b;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121211;
+      --surface: #1a1a19;
+      --surface-2: #232322;
+      --border: #2e2e2c;
+      --text: #f0efec;
+      --text-2: #c3c2b7;
+      --text-3: #94938b;
+      --grid: #2c2c2a;
+      --brand: #6da7ec;
+      --series-plan: #3987e5;
+      --series-actual: #d95926;
+      --good-ink: #4cc84c;
+      --warning-ink: #fab219;
+      --serious-ink: #ec835a;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Sarabun", system-ui, sans-serif;
+    font-size: 15px; line-height: 1.55;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- header ---------- */
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  }
+  .top-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .logo {
+    flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--brand); color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-size: 12px; letter-spacing: .02em;
+  }
+  .top-text { min-width: 0; flex: 1; }
+  .top-text h1 { margin: 0; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-text p { margin: 0; font-size: 12.5px; color: var(--text-2); }
+  .updated { flex: none; font-size: 12px; color: var(--text-3); text-align: right; display: none; }
+  @media (min-width: 700px) { .updated { display: block; } }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  @media (min-width: 900px) {
+    main { grid-template-columns: repeat(12, 1fr); padding: 20px 24px; gap: 20px; }
+    .span-12 { grid-column: span 12; } .span-7 { grid-column: span 7; } .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    body { padding-bottom: 24px; }
+  }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+  .card .sub { margin: 0 0 14px; font-size: 13px; color: var(--text-2); }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+
+  /* ---------- hero ---------- */
+  .hero { display: grid; gap: 18px; }
+  @media (min-width: 700px) { .hero { grid-template-columns: 1.1fr 1fr; align-items: center; } }
+  .hero-label { font-size: 13px; color: var(--text-2); margin: 0; }
+  .hero-num { font-size: 56px; font-weight: 700; line-height: 1.05; letter-spacing: -.02em; margin: 2px 0 6px; }
+  .hero-num small { font-size: 24px; font-weight: 600; color: var(--text-2); }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+    padding: 4px 10px 4px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text);
+  }
+  .status-pill .dot { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 11px; }
+  .meter { margin-top: 14px; }
+  .meter-track { position: relative; height: 12px; border-radius: 6px; background: var(--surface-2); overflow: visible; }
+  .meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--series-actual); }
+  .meter-plan { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--text); border-radius: 1px; }
+  .meter-legend { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-2); margin-top: 8px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+  .swatch.line { width: 2px; height: 12px; border-radius: 1px; background: var(--text); vertical-align: -2px; }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
+  .tile .k { font-size: 12.5px; color: var(--text-2); }
+  .tile .v { font-size: 22px; font-weight: 600; line-height: 1.25; }
+  .tile .v small { font-size: 13px; font-weight: 500; color: var(--text-2); }
+
+  /* ---------- chart ---------- */
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); }
+  .legend .ln { display: inline-block; width: 16px; height: 2px; vertical-align: 4px; margin-right: 6px; border-radius: 1px; }
+  .chart-wrap { position: relative; margin-top: 8px; touch-action: pan-y; }
+  .chart-wrap svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart-wrap text { font-family: inherit; }
+  .tip {
+    position: absolute; pointer-events: none; z-index: 5; min-width: 150px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.12); padding: 8px 10px; font-size: 12.5px; opacity: 0; transition: opacity .12s;
+  }
+  .tip.show { opacity: 1; }
+  .tip .t-h { font-weight: 600; margin-bottom: 4px; }
+  .tip .t-r { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); }
+  .tip .t-r b { color: var(--text); font-weight: 600; }
+  details.table-view { margin-top: 12px; font-size: 13px; }
+  details.table-view summary { cursor: pointer; color: var(--brand); font-weight: 500; padding: 6px 0; }
+  .tbl-scroll { max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; font-size: 12.5px; color: var(--text-2); }
+
+  /* ---------- categories ---------- */
+  .cats { display: grid; gap: 14px; }
+  .cat-row .cat-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-bottom: 6px; }
+  .cat-row .cat-top .vals { color: var(--text-2); font-size: 13px; white-space: nowrap; }
+  .cat-row .cat-top .vals b { color: var(--text); font-weight: 600; }
+  .bar { height: 6px; border-radius: 0 4px 4px 0; background: var(--surface-2); position: relative; }
+  .bar + .bar { margin-top: 2px; }
+  .bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; min-width: 0; }
+  .bar.plan > i { background: var(--series-plan); }
+  .bar.actual > i { background: var(--series-actual); }
+  .behind { color: var(--serious-ink); font-weight: 600; }
+
+  /* ---------- media ---------- */
+  .media-grid { display: grid; gap: 12px; }
+  @media (min-width: 560px) { .media-grid { grid-template-columns: 1fr 1fr; } }
+  .shot { border-radius: 12px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
+  .shot button { all: unset; display: block; width: 100%; cursor: zoom-in; }
+  .shot .img { aspect-ratio: 16 / 9; width: 100%; display: block; object-fit: cover; background: var(--surface-2); }
+  .shot .ph { aspect-ratio: 16 / 9; display: grid; place-items: center; color: var(--text-3); font-size: 13px; text-align: center; padding: 10px;
+    background: repeating-linear-gradient(135deg, var(--surface-2) 0 12px, color-mix(in srgb, var(--surface-2) 70%, var(--border)) 12px 24px); }
+  .shot .cap { padding: 10px 12px 12px; }
+  .shot .cap .name { font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
+  .shot .cap .time { font-weight: 400; font-size: 12px; color: var(--text-3); white-space: nowrap; }
+  .shot .cap p { margin: 4px 0 0; font-size: 13px; color: var(--text-2); }
+  .ai-tag { display: inline-block; font-size: 11px; font-weight: 600; color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent); padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+
+  dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 92vh; }
+  dialog.lightbox::backdrop { background: rgba(0,0,0,.82); }
+  dialog.lightbox img { max-width: 96vw; max-height: 84vh; display: block; border-radius: 10px; }
+  dialog.lightbox p { color: #fff; text-align: center; margin: 10px 0 0; font-size: 14px; }
+
+  /* ---------- AI analysis ---------- */
+  .summary { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; margin-bottom: 16px; }
+  .ana-grid { display: grid; gap: 16px; }
+  @media (min-width: 700px) { .ana-grid { grid-template-columns: 1fr 1fr; } }
+  .ana-grid h3 { font-size: 14px; margin: 0 0 8px; color: var(--text-2); font-weight: 600; }
+  ul.clean { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  ul.clean li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+  .ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; margin-top: 1px; }
+  .ic.good { background: var(--good); } .ic.warning { background: var(--warning); color: #3a2a00; }
+  .ic.serious { background: var(--serious); } .ic.critical { background: var(--critical); }
+  .ic.todo { background: transparent; border: 2px solid var(--border); color: var(--text-3); }
+  .ic.done { background: var(--surface-2); color: var(--good-ink); }
+  .lvl { font-size: 12px; font-weight: 600; display: block; }
+  .lvl.good { color: var(--good-ink); } .lvl.warning { color: var(--warning-ink); } .lvl.serious { color: var(--serious-ink); } .lvl.critical { color: var(--critical); }
+  .issues li { flex-wrap: nowrap; }
+  .issues .body { min-width: 0; }
+
+  /* ---------- installments ---------- */
+  .inst { list-style: none; margin: 0; padding: 0; }
+  .inst li { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .inst li:last-child { border-bottom: 0; }
+  .inst .no { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 13px; background: var(--surface-2); }
+  .inst .nm { font-size: 14px; }
+  .inst .amt { font-size: 12.5px; color: var(--text-2); }
+  .chip { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; display: inline-flex; gap: 4px; align-items: center; }
+  .chip.paid { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good-ink); }
+  .chip.inspect { background: color-mix(in srgb, var(--warning) 22%, transparent); color: var(--warning-ink); }
+  .chip.inprogress { background: color-mix(in srgb, var(--series-plan) 14%, transparent); color: var(--brand); }
+  .chip.upcoming { background: var(--surface-2); color: var(--text-3); }
+
+  .links { display: grid; gap: 10px; }
+  @media (min-width: 560px) { .links { grid-template-columns: 1fr 1fr; } }
+  a.link-btn { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); text-decoration: none; font-weight: 500; }
+  a.link-btn .i { width: 36px; height: 36px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 16px; flex: none; }
+  a.link-btn small { display: block; color: var(--text-2); font-weight: 400; font-size: 12.5px; }
+
+  footer { max-width: 1180px; margin: 0 auto; padding: 8px 16px 24px; font-size: 12px; color: var(--text-3); text-align: center; }
+
+  /* ---------- bottom nav (mobile / tablet portrait) ---------- */
+  nav.bottom {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  nav.bottom a { color: var(--text-3); text-decoration: none; font-size: 11px; display: grid; justify-items: center; gap: 2px; padding: 4px 0; border-radius: 8px; }
+  nav.bottom a svg { width: 22px; height: 22px; }
+  nav.bottom a.on { color: var(--brand); font-weight: 600; }
+  @media (min-width: 900px) { nav.bottom { display: none; } }
+
+  .err { padding: 40px 16px; text-align: center; color: var(--text-2); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="logo">PRO<br>CON</div>
+    <div class="top-text">
+      <h1 id="pName">กำลังโหลด…</h1>
+      <p id="pMeta"></p>
+    </div>
+    <div class="updated" id="pUpdated"></div>
+  </div>
+</header>
+
+<main id="app">
+  <!-- ภาพรวม -->
+  <section class="card span-12" id="overview">
+    <div class="hero">
+      <div>
+        <p class="hero-label">ความคืบหน้างานจริง</p>
+        <div class="hero-num num" id="heroNum">–</div>
+        <span class="status-pill" id="heroStatus"></span>
+        <div class="meter">
+          <div class="meter-track"><div class="meter-fill" id="mFill"></div><div class="meter-plan" id="mPlan"></div></div>
+          <div class="meter-legend">
+            <span><span class="swatch" style="background:var(--series-actual)"></span>ทำได้จริง</span>
+            <span><span class="swatch line"></span>ตามแผน <b class="num" id="mPlanTxt"></b></span>
+          </div>
+        </div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </section>
+
+  <!-- S-Curve -->
+  <section class="card span-7" id="scurve">
+    <div class="card-head">
+      <div>
+        <h2>S-Curve ความคืบหน้าสะสม</h2>
+        <p class="sub">เทียบแผนงานกับงานที่ทำได้จริง (%) · แตะที่กราฟเพื่อดูแต่ละสัปดาห์</p>
+      </div>
+    </div>
+    <div class="legend">
+      <span><span class="ln" style="background:var(--series-plan)"></span>ตามแผน</span>
+      <span><span class="ln" style="background:var(--series-actual)"></span>ทำได้จริง</span>
+    </div>
+    <div class="chart-wrap" id="chart"><div class="tip" id="tip"></div></div>
+    <details class="table-view">
+      <summary>ดูเป็นตาราง</summary>
+      <div class="tbl-scroll"><table id="scTable"></table></div>
+    </details>
+  </section>
+
+  <!-- หมวดงาน -->
+  <section class="card span-5" id="work">
+    <h2>ความคืบหน้ารายหมวดงาน</h2>
+    <p class="sub">แถบบน = ตามแผน · แถบล่าง = ทำได้จริง</p>
+    <div class="legend" style="margin-bottom:14px">
+      <span><span class="swatch" style="background:var(--series-plan)"></span>ตามแผน</span>
+      <span><span class="swatch" style="background:var(--series-actual)"></span>ทำได้จริง</span>
+    </div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <!-- กล้อง -->
+  <section class="card span-12" id="cameras">
+    <h2>ภาพจากกล้องหน้างานล่าสุด</h2>
+    <p class="sub" id="camSub">แตะที่ภาพเพื่อขยาย</p>
+    <div class="media-grid" id="camGrid"></div>
+  </section>
+
+  <!-- AI -->
+  <section class="card span-12" id="analysis">
+    <h2>บทวิเคราะห์ประจำสัปดาห์</h2>
+    <p class="sub">วิเคราะห์จากภาพกล้อง ภาพโดรน และแผนงาน · ตรวจทานโดยผู้ควบคุมงาน</p>
+    <div class="summary" id="aSummary"></div>
+    <div class="ana-grid">
+      <div><h3>ประเด็นที่ควรทราบ</h3><ul class="clean issues" id="aIssues"></ul></div>
+      <div>
+        <h3>งานที่เสร็จสัปดาห์นี้</h3><ul class="clean" id="aDone"></ul>
+        <h3 style="margin-top:16px">แผนสัปดาห์หน้า</h3><ul class="clean" id="aNext"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- งวดงาน -->
+  <section class="card span-6" id="installments">
+    <h2>งวดงาน / การเบิกจ่าย</h2>
+    <p class="sub" id="instSub"></p>
+    <ul class="inst" id="instList"></ul>
+  </section>
+
+  <!-- โดรน + ลิงก์ -->
+  <section class="card span-6" id="drone">
+    <h2>ภาพมุมสูงจากโดรน</h2>
+    <p class="sub" id="droneSub"></p>
+    <div class="media-grid" id="droneGrid"></div>
+    <h2 style="margin-top:20px">เอกสารโครงการ</h2>
+    <p class="sub">เปิดดูโมเดล 3 มิติและรายการวัสดุ</p>
+    <div class="links" id="links"></div>
+  </section>
+</main>
+
+<footer id="foot"></footer>
+
+<nav class="bottom" id="bnav">
+  <a href="#overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>ภาพรวม</a>
+  <a href="#scurve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 17c5 0 6-10 16-11"/></svg>แผนงาน</a>
+  <a href="#cameras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/></svg>กล้อง</a>
+  <a href="#analysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>วิเคราะห์</a>
+  <a href="#installments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>งวดงาน</a>
+</nav>
+
+<dialog class="lightbox" id="lb"><img id="lbImg" alt=""><p id="lbCap"></p></dialog>
+
+<script src="data/report-data.js"></script>
+<script>
+(function () {
+  const R = window.REPORT;
+  if (!R) { document.getElementById('app').innerHTML = '<div class="err">ไม่พบข้อมูลรายงาน (data/report-data.js)</div>'; return; }
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtDate = (d, opt) => new Date(d).toLocaleDateString('th-TH', opt || { day: 'numeric', month: 'short', year: '2-digit' });
+  const fmtTime = d => new Date(d).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+  const baht = n => '฿' + Math.round(n).toLocaleString('th-TH');
+  const pct = n => (Math.round(n * 10) / 10).toLocaleString('th-TH', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  /* ---------- header ---------- */
+  const P = R.project, RP = R.report;
+  $('pName').textContent = P.name;
+  $('pMeta').textContent = `รายงานสัปดาห์ที่ ${RP.week} · ${fmtDate(RP.date, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  $('pUpdated').innerHTML = `อัปเดตล่าสุด<br><b>${fmtDate(RP.updatedAt)} ${fmtTime(RP.updatedAt)}</b>`;
+  document.title = `${P.name} · รายงานความคืบหน้า`;
+
+  /* ---------- hero ---------- */
+  const act = R.progress.actual, plan = R.progress.planned, diff = act - plan;
+  $('heroNum').innerHTML = `${pct(act)}<small>%</small>`;
+  let st;
+  if (diff >= 0) st = { cls: 'good', icon: '✓', txt: `เร็วกว่าแผน ${pct(diff)}%` };
+  else if (diff > -5) st = { cls: 'warning', icon: '!', txt: `ช้ากว่าแผน ${pct(-diff)}%` };
+  else if (diff > -10) st = { cls: 'serious', icon: '!', txt: `ช้ากว่าแผน ${pct(-diff)}%` };
+  else st = { cls: 'critical', icon: '!', txt: `ช้ากว่าแผนมาก ${pct(-diff)}%` };
+  $('heroStatus').innerHTML = `<span class="dot ic ${st.cls}">${st.icon}</span>${st.txt}`;
+  $('mFill').style.width = act + '%';
+  $('mPlan').style.left = `calc(${plan}% - 1px)`;
+  $('mPlanTxt').textContent = pct(plan) + '%';
+
+  const paidPct = R.installments.filter(i => i.status === 'paid').reduce((s, i) => s + i.percent, 0);
+  const curInst = R.installments.find(i => i.status !== 'paid');
+  const daysLeft = Math.max(0, Math.round((new Date(P.end) - new Date(RP.date)) / 86400000));
+  $('tiles').innerHTML = [
+    ['สัปดาห์ที่', `${RP.week}<small> / ${RP.totalWeeks}</small>`],
+    ['เหลืออีก', `${daysLeft}<small> วัน</small>`],
+    ['มูลค่างานที่ทำแล้ว', `${baht(P.contractValue * act / 100)}`],
+    ['งวดปัจจุบัน', curInst ? `งวด ${curInst.no}<small> / ${R.installments.length}</small>` : 'ครบทุกงวด'],
+  ].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v num">${v}</div></div>`).join('');
+
+  /* ---------- S-curve ---------- */
+  const data = R.scurve;
+  const wrap = $('chart'), tip = $('tip');
+  function drawChart() {
+    const W = Math.max(300, wrap.clientWidth), H = W < 500 ? 230 : 280;
+    const m = { t: 14, r: 46, b: 30, l: 36 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const maxW = data[data.length - 1].week;
+    const x = w => m.l + (w / maxW) * iw;
+    const y = v => m.t + ih - (v / 100) * ih;
+    const path = key => data.filter(d => d[key] != null).map((d, i) => `${i ? 'L' : 'M'}${x(d.week).toFixed(1)},${y(d[key]).toFixed(1)}`).join('');
+    const lastA = [...data].reverse().find(d => d.actual != null);
+    const lastP = data[data.length - 1];
+    let g = '';
+    for (let v = 0; v <= 100; v += 25) {
+      g += `<line x1="${m.l}" x2="${m.l + iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/>`;
+      g += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--text-3)">${v}%</text>`;
+    }
+    const step = W < 500 ? 6 : 4;
+    for (let w = 0; w <= maxW; w += step) {
+      g += `<text x="${x(w)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--text-3)">สป.${w}</text>`;
+    }
+    const today = x(RP.week);
+    wrap.querySelector('svg')?.remove();
+    wrap.insertAdjacentHTML('afterbegin', `
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟ S-Curve แผนเทียบงานจริง">
+        ${g}
+        <line x1="${m.l}" x2="${m.l + iw}" y1="${y(0)}" y2="${y(0)}" stroke="var(--text-3)" stroke-width="1"/>
+        <line x1="${today}" x2="${today}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-3)" stroke-width="1" stroke-dasharray="3 3"/>
+        <text x="${today}" y="${m.t - 2}" text-anchor="middle" font-size="11" fill="var(--text-2)">วันนี้</text>
+        <path d="${path('planned')}" fill="none" stroke="var(--series-plan)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="${path('actual')}" fill="none" stroke="var(--series-actual)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="${x(lastA.week)}" cy="${y(lastA.actual)}" r="4.5" fill="var(--series-actual)" stroke="var(--surface)" stroke-width="2"/>
+        <text x="${x(lastP.week) + 6}" y="${y(lastP.planned) + 4}" font-size="11" fill="var(--text-2)">แผน</text>
+        <text x="${x(lastA.week) + 8}" y="${y(lastA.actual) + 14}" font-size="12" font-weight="600" fill="var(--text)">${pct(lastA.actual)}%</text>
+        <g id="hov" style="display:none">
+          <line id="hovL" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-2)" stroke-width="1"/>
+          <circle id="hovP" r="4.5" fill="var(--series-plan)" stroke="var(--surface)" stroke-width="2"/>
+          <circle id="hovA" r="4.5" fill="var(--series-actual)" stroke="var(--surface)" stroke-width="2"/>
+        </g>
+        <rect x="${m.l}" y="0" width="${iw}" height="${H}" fill="transparent" id="hit"/>
+      </svg>`);
+    const svg = wrap.querySelector('svg'), hov = svg.querySelector('#hov');
+    function show(evt) {
+      const pt = evt.touches ? evt.touches[0] : evt;
+      const r = svg.getBoundingClientRect();
+      const sx = (pt.clientX - r.left) * (W / r.width);
+      const w = Math.round(Math.min(maxW, Math.max(0, ((sx - m.l) / iw) * maxW)));
+      const d = data.find(dd => dd.week === w); if (!d) return;
+      hov.style.display = '';
+      svg.querySelector('#hovL').setAttribute('x1', x(w)); svg.querySelector('#hovL').setAttribute('x2', x(w));
+      const hp = svg.querySelector('#hovP'), ha = svg.querySelector('#hovA');
+      hp.setAttribute('cx', x(w)); hp.setAttribute('cy', y(d.planned));
+      if (d.actual != null) { ha.style.display = ''; ha.setAttribute('cx', x(w)); ha.setAttribute('cy', y(d.actual)); } else ha.style.display = 'none';
+      const gap = d.actual != null ? d.actual - d.planned : null;
+      tip.innerHTML = `<div class="t-h">สัปดาห์ที่ ${w} · ${fmtDate(d.date)}</div>
+        <div class="t-r"><span><span class="swatch" style="background:var(--series-plan)"></span>ตามแผน</span><b class="num">${pct(d.planned)}%</b></div>
+        <div class="t-r"><span><span class="swatch" style="background:var(--series-actual)"></span>ทำได้จริง</span><b class="num">${d.actual != null ? pct(d.actual) + '%' : '–'}</b></div>
+        ${gap != null ? `<div class="t-r"><span>ส่วนต่าง</span><b class="num">${gap >= 0 ? '+' : ''}${pct(gap)}%</b></div>` : ''}`;
+      const px = (x(w) / W) * r.width;
+      const tw = tip.offsetWidth;
+      let left = px + 12; if (left + tw > r.width) left = px - tw - 12;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '8px';
+      tip.classList.add('show');
+    }
+    function hide() { hov.style.display = 'none'; tip.classList.remove('show'); }
+    const hit = svg.querySelector('#hit');
+    hit.addEventListener('pointermove', show);
+    hit.addEventListener('pointerdown', show);
+    hit.addEventListener('pointerleave', hide);
+  }
+  drawChart();
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawChart, 120); });
+
+  $('scTable').innerHTML = '<thead><tr><th>สัปดาห์</th><th>วันที่</th><th>ตามแผน</th><th>ทำได้จริง</th></tr></thead><tbody>' +
+    data.map(d => `<tr><td>${d.week}</td><td>${fmtDate(d.date)}</td><td class="num">${pct(d.planned)}%</td><td class="num">${d.actual != null ? pct(d.actual) + '%' : '–'}</td></tr>`).join('') + '</tbody>';
+
+  /* ---------- categories ---------- */
+  $('cats').innerHTML = R.categories.map(c => {
+    const gap = c.actual - c.planned;
+    return `<div class="cat-row">
+      <div class="cat-top"><span>${esc(c.name)}</span>
+        <span class="vals num"><b>${c.actual}%</b> / ${c.planned}%${gap < 0 ? ` <span class="behind">(${gap})</span>` : ''}</span></div>
+      <div class="bar plan" title="ตามแผน ${c.planned}%"><i style="width:${c.planned}%"></i></div>
+      <div class="bar actual" title="ทำได้จริง ${c.actual}%"><i style="width:${c.actual}%"></i></div>
+    </div>`;
+  }).join('');
+
+  /* ---------- media ---------- */
+  function shot(img, name, time, caption, ai) {
+    return `<figure class="shot" style="margin:0">
+      <button type="button" data-img="${esc(img)}" data-cap="${esc(name)}">
+        <img class="img" src="${esc(img)}" alt="${esc(name)}" loading="lazy"
+          onerror="this.outerHTML='<div class=&quot;ph&quot;>ยังไม่มีภาพ<br>${esc(img)}</div>'">
+      </button>
+      <figcaption class="cap">
+        <div class="name"><span>${esc(name)}</span>${time ? `<span class="time">${time}</span>` : ''}</div>
+        ${caption ? `<p>${ai ? '<span class="ai-tag">AI</span>' : ''}${esc(caption)}</p>` : ''}
+      </figcaption>
+    </figure>`;
+  }
+  $('camGrid').innerHTML = R.cameras.map(c => shot(c.image, c.name, `${fmtDate(c.takenAt)} ${fmtTime(c.takenAt)}`, c.caption, true)).join('');
+  $('droneSub').textContent = `บินสำรวจล่าสุด ${fmtDate(R.drone.flightAt, { day: 'numeric', month: 'long', year: 'numeric' })} ${fmtTime(R.drone.flightAt)}`;
+  $('droneGrid').innerHTML = R.drone.images.map(d => shot(d.image, d.caption, '', '', false)).join('');
+
+  const lb = $('lb');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.shot button');
+    if (b) {
+      if (!b.querySelector('img')) return;
+      $('lbImg').src = b.dataset.img; $('lbCap').textContent = b.dataset.cap;
+      lb.showModal();
+    } else if (e.target === lb || e.target.closest('#lb')) lb.close();
+  });
+
+  /* ---------- analysis ---------- */
+  const A = R.analysis;
+  $('aSummary').innerHTML = `<span class="ai-tag">สรุป</span>${esc(A.summary)}`;
+  const lvlName = { good: 'เรียบร้อย', warning: 'ควรติดตาม', serious: 'ต้องแก้ไข', critical: 'เร่งด่วน' };
+  const lvlIcon = { good: '✓', warning: '!', serious: '!', critical: '!!' };
+  $('aIssues').innerHTML = A.issues.map(i => `<li><span class="ic ${i.level}">${lvlIcon[i.level]}</span>
+    <span class="body"><span class="lvl ${i.level}">${lvlName[i.level]}</span>${esc(i.text)}</span></li>`).join('');
+  $('aDone').innerHTML = A.done.map(t => `<li><span class="ic done">✓</span><span>${esc(t)}</span></li>`).join('');
+  $('aNext').innerHTML = A.next.map(t => `<li><span class="ic todo">→</span><span>${esc(t)}</span></li>`).join('');
+
+  /* ---------- installments ---------- */
+  const stName = { paid: '✓ จ่ายแล้ว', inspect: '! รอตรวจรับ', inprogress: '● กำลังทำ', upcoming: 'ยังไม่ถึง' };
+  $('instSub').textContent = `มูลค่าสัญญา ${baht(P.contractValue)} · เบิกจ่ายแล้ว ${paidPct}% (${baht(P.contractValue * paidPct / 100)})`;
+  $('instList').innerHTML = R.installments.map(i => `<li>
+    <span class="no num">${i.no}</span>
+    <span><span class="nm">${esc(i.name)}</span><br><span class="amt num">${i.percent}% · ${baht(P.contractValue * i.percent / 100)}</span></span>
+    <span class="chip ${i.status}">${stName[i.status]}</span></li>`).join('');
+
+  /* ---------- links ---------- */
+  $('links').innerHTML = `
+    <a class="link-btn" href="${esc(R.links.model3d)}"><span class="i">◧</span><span>โมเดลบ้าน 3 มิติ<small>ดูลำดับการก่อสร้าง</small></span></a>
+    <a class="link-btn" href="${esc(R.links.boq)}"><span class="i">≡</span><span>BOQ / รายการวัสดุ<small>ดาวน์โหลดไฟล์ Excel</small></span></a>`;
+
+  $('foot').innerHTML = `${esc(P.contractor)} · ${esc(P.location)} · เริ่ม ${fmtDate(P.start)} – สิ้นสุดตามแผน ${fmtDate(P.end)}<br>รายงานนี้สร้างอัตโนมัติจากภาพกล้องและโดรน และตรวจทานโดยผู้ควบคุมงาน`;
+
+  /* ---------- bottom nav highlight ---------- */
+  const links = [...document.querySelectorAll('nav.bottom a')];
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) io.observe(s); });
+})();
+</script>
+</body>
+</html>
