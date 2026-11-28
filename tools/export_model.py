@@ -11,6 +11,12 @@ d = json.load(open(src, encoding="utf-8"))
 tasks = [{"code": t["code"], "name": t["name"]} for t in d["schedule"]["tasks"]]
 tidx = {t["code"]: i for i, t in enumerate(tasks)}
 items = []
+cat = []          # ประเภทชิ้นส่วนของแต่ละ item (ใช้ลงสีในหน้า Owner)
+CATS = ["footing", "column", "beam", "slab", "stair", "wall", "steel", "roof", "ceiling", "finish", "pipe", "elec", "fixture"]
+KIND_CAT = {"footing": "footing", "column": "column", "beam": "beam", "slab": "slab", "landing": "stair", "flight": "stair",
+            "wall": "wall", "steel": "steel", "roof": "roof", "ceiling": "ceiling", "finish": "finish", "pipe": "pipe",
+            "conduit": "elec", "elec_point": "elec", "elec_panel": "elec", "fixture": "fixture", "equipment": "fixture"}
+cur = ["slab"]
 r = lambda v: round(float(v), 3)
 
 
@@ -19,6 +25,7 @@ def L(v):
 
 
 def box(t, x0, y0, z0, x1, y1, z1):
+    cat.append(CATS.index(cur[0]))
     items.append([tidx[t], 0] + [r(min(x0, x1)), r(min(y0, y1)), r(min(z0, z1)),
                                   r(max(x0, x1)), r(max(y0, y1)), r(max(z0, z1))])
 
@@ -26,15 +33,18 @@ def box(t, x0, y0, z0, x1, y1, z1):
 def bar(t, a, b, w, h):
     if a == b:
         return
+    cat.append(CATS.index("steel" if t == "roof_frame" and cur[0] == "roof" else cur[0]))
     items.append([tidx[t], 1] + [r(v) for v in a] + [r(v) for v in b] + [r(w), r(h)])
 
 
 def poly(t, pts):
+    cat.append(CATS.index(cur[0]))
     items.append([tidx[t], 2, len(pts)] + [r(v) for p in pts for v in p])
 
 
 for m in d["members"]:
     k, t = m["kind"], m.get("task")
+    cur[0] = KIND_CAT.get(k, "slab")
     if k == "footing":
         box(t, m["x"] - m["w"] / 2, m["y0"], m["z"] - m["d"] / 2, m["x"] + m["w"] / 2, m["y1"], m["z"] + m["d"] / 2)
     elif k == "column":
@@ -89,6 +99,6 @@ for m in d["members"]:
 with open(out, "w", encoding="utf-8") as f:
     f.write("// โมเดล 3D แบบย่อ แปลงจาก summary.json ของ skill phiso-house-3d — ห้ามแก้ด้วยมือ\n")
     f.write("window.MODEL3D = ")
-    json.dump({"name": d["project"]["name"], "tasks": tasks, "items": items}, f, ensure_ascii=False, separators=(",", ":"))
+    json.dump({"name": d["project"]["name"], "tasks": tasks, "cats": CATS, "items": items, "cat": cat}, f, ensure_ascii=False, separators=(",", ":"))
     f.write(";\n")
 print(len(items), "items")
