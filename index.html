@@ -368,7 +368,10 @@
 
 <dialog class="lightbox" id="lb"><img id="lbImg" alt=""><p id="lbCap"></p></dialog>
 
-<script src="data/report-data.js"></script>
+<script>
+  // โหลดข้อมูลล่าสุดเสมอ (กันเบราว์เซอร์/GitHub Pages ใช้ไฟล์เก่าจากแคช)
+  document.write('<script src="data/report-data.js?t=' + Date.now() + '"><\/script>');
+</script>
 <script>
 (function () {
   const R = window.REPORT;
