@@ -569,7 +569,7 @@ function build() {
   // จัดกึ่งกลาง + พื้นดิน
   const box = new THREE.Box3().setFromObject(group), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
   group.position.set(-c.x, 0, -c.z);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(Math.max(s.x, s.z) * .75, 64), new THREE.MeshBasicMaterial({ color: 0xc9dfb6 }));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(Math.max(s.x, s.z) * .75, 64), new THREE.MeshBasicMaterial({ color: 0xb9d6a0, transparent: true, opacity: .35, depthWrite: false, side: THREE.DoubleSide }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; scene.add(ground);
 
   const cam = new THREE.PerspectiveCamera(35, 1, .1, 500);
