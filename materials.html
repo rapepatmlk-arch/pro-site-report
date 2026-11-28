@@ -147,6 +147,24 @@
   nav.bottom a svg { width: 22px; height: 22px; }
   nav.bottom a.on { color: var(--brand); font-weight: 600; }
   @media (min-width: 900px) { nav.bottom { display: none; } }
+  /* ธีมสีให้ตรงกับหน้ารายงาน */
+  :root { --bg: #eef2f8; --acc: #ea7a1a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1218; --surface: #181c24; --surface-2: #222833; --border: #2a303b; } }
+  header.top { background: linear-gradient(115deg, #17489a 0%, #1f6fd1 55%, #0f8b8d 100%); border-bottom: 0; color: #fff; box-shadow: 0 2px 12px rgba(16,40,90,.18); }
+  header.top .top-text p { color: rgba(255,255,255,.82); }
+  header.top .logo { background: #fff; color: #17489a; }
+  .who { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.35); color: #fff; }
+  .card { border-top: 3px solid var(--acc); background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 8%, var(--surface)) 0, var(--surface) 120px); }
+  .card h2 { display: flex; align-items: center; gap: 10px; }
+  .card h2::before { content: ''; flex: none; width: 30px; height: 30px; border-radius: 9px; box-shadow: 0 3px 8px color-mix(in srgb, var(--acc) 35%, transparent);
+    background: var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5 9 5 9-5z'/%3E%3Cpath d='M3 8v8l9 5 9-5V8'/%3E%3Cpath d='M12 13v8'/%3E%3C/svg%3E") center / 17px no-repeat; }
+  .sum .tile { background: color-mix(in srgb, var(--acc) 10%, var(--surface)); }
+  .bar i { background: var(--acc); }
+  .group h3 { display: inline-block; color: #fff; background: #4f46e5; padding: 3px 12px; border-radius: 999px; font-size: 12.5px; }
+  .mat { border-left: 4px solid color-mix(in srgb, #4f46e5 55%, transparent); }
+  .filters button[aria-pressed="true"] { background: #4f46e5; border-color: #4f46e5; }
+  nav.bottom a.on { background: color-mix(in srgb, var(--brand) 12%, transparent); }
+
   footer { max-width: 1180px; margin: 0 auto; padding: 8px 16px 24px; font-size: 12px; color: var(--text-3); text-align: center; }
 </style>
 </head>
