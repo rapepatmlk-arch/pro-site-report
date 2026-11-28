@@ -421,8 +421,8 @@
     const w = Math.min(100, wp(i)), done = w >= 100;
     let chip;
     if (i.status === 'paid') chip = '<span class="chip paid">✓ จ่ายแล้ว</span>';
-    else if (done) chip = '<span class="chip ready">✓ ครบแล้ว · พร้อมตรวจรับและจ่าย</span>';
-    else chip = '<span class="chip notyet">! ยังไม่ครบ · ยังไม่ควรจ่าย</span>';
+    else if (done) chip = '<span class="chip ready">✓ ครบแล้ว · พร้อมตรวจรับ</span>';
+    else chip = '<span class="chip notyet">! ยังไม่ครบ</span>';
     return `<div class="pay${done && i.status !== 'paid' ? ' ready' : ''}">
       <div class="pay-top"><span class="t">งานงวดที่ ${i.no}</span><span class="p num">${Number.isInteger(w) ? w : pct(w)}<small>%</small></span></div>
       <p class="nm">${esc(i.name)}</p>
