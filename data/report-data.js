@@ -268,48 +268,56 @@ window.REPORT = {
       "no": 1,
       "name": "เตรียมพื้นที่ / ลงเสาเข็ม",
       "percent": 10,
-      "status": "paid"
+      "workPercent": 100,
+      "status": "inspect"
     },
     {
       "no": 2,
       "name": "ฐานราก / คานคอดิน",
       "percent": 15,
-      "status": "paid"
+      "workPercent": 35.5,
+      "status": "inprogress"
     },
     {
       "no": 3,
       "name": "โครงสร้างชั้น 1 / พื้นชั้น 2",
       "percent": 15,
-      "status": "inspect"
+      "workPercent": 10.3,
+      "status": "inprogress"
     },
     {
       "no": 4,
       "name": "โครงสร้างชั้น 2 / หลังคา",
       "percent": 15,
-      "status": "inprogress"
+      "workPercent": 0,
+      "status": "upcoming"
     },
     {
       "no": 5,
       "name": "ก่ออิฐ / ฉาบปูน",
       "percent": 15,
+      "workPercent": 0,
       "status": "upcoming"
     },
     {
       "no": 6,
       "name": "ระบบไฟฟ้า / ประปา",
       "percent": 10,
+      "workPercent": 0,
       "status": "upcoming"
     },
     {
       "no": 7,
       "name": "งานตกแต่ง / สุขภัณฑ์",
       "percent": 15,
+      "workPercent": 0,
       "status": "upcoming"
     },
     {
       "no": 8,
       "name": "ส่งมอบงาน",
       "percent": 5,
+      "workPercent": 0,
       "status": "upcoming"
     }
   ],

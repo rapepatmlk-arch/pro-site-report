@@ -29,6 +29,6 @@ python -m http.server 8765 --directory owner-report
 | `categories[]` | % ตามแผน / จริง รายหมวดงาน |
 | `cameras[]` | ภาพกล้อง + คำอธิบายจาก AI |
 | `analysis` | สรุป, ประเด็น (`level`: good / warning / serious / critical), งานที่เสร็จ, แผนสัปดาห์หน้า |
-| `installments[]` | งวดงาน (`status`: paid / inspect / inprogress / upcoming) |
+| `installments[]` | งวดงาน: `percent` = สัดส่วนเงินงวดจากมูลค่าสัญญา, `workPercent` = งานในงวดเสร็จแล้วกี่ % (แสดงที่หน้าแรก ใช้พิจารณาจ่ายเงิน), `status`: paid / inspect / inprogress / upcoming |
 | `drone` | วันเวลาบิน + ภาพ |
 | `links` | ลิงก์โมเดล 3D และ BOQ |
