@@ -334,6 +334,17 @@ window.REPORT = {
       }
     ]
   },
+  "model3d": {
+    "taskProgress": {
+      "prep": 100,
+      "footing": 100,
+      "lift:0": 100,
+      "lift:1": 100,
+      "lift:2": 100,
+      "lift:3": 80,
+      "mep_rough": 10
+    }
+  },
   "links": {
     "model3d": "house-3d.html",
     "boq": "house-boq.xlsx"
