@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c5cab">
+<title>วัสดุที่เจ้าของงานจัดซื้อ · PRO-CON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f3f0; --surface: #fcfcfb; --surface-2: #f0efec; --border: #e2e1dc;
+    --text: #0b0b0b; --text-2: #52514e; --text-3: #7a7974;
+    --brand: #1c5cab;
+    --good: #0ca30c;  --good-ink: #006300;
+    --warning: #fab219; --warning-ink: #8a5a00;
+    --critical: #d03b3b; --critical-ink: #a42323;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c;
+      --text: #f0efec; --text-2: #c3c2b7; --text-3: #94938b;
+      --brand: #6da7ec; --good-ink: #4cc84c; --warning-ink: #fab219; --critical-ink: #f07070;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Sarabun", system-ui, sans-serif;
+    font-size: 15px; line-height: 1.55;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  }
+  .top-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .logo { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; text-decoration: none; }
+  .top-text { min-width: 0; flex: 1; }
+  .top-text h1 { margin: 0; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-text p { margin: 0; font-size: 12.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who { flex: none; font-size: 12.5px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; max-width: 42vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  @media (min-width: 900px) { main { padding: 20px 24px; gap: 20px; } body { padding-bottom: 24px; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+  .sub { margin: 0 0 14px; font-size: 13px; color: var(--text-2); }
+
+  .back { font-size: 13px; color: var(--brand); text-decoration: none; font-weight: 500; }
+
+  /* สรุป */
+  .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sum .tile { background: var(--surface-2); border-radius: 12px; padding: 12px; min-width: 0; }
+  .sum .k { font-size: 12.5px; color: var(--text-2); }
+  .sum .v { font-size: 22px; font-weight: 600; line-height: 1.3; }
+  .sum .v small { font-size: 13px; font-weight: 500; color: var(--text-2); }
+  .bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 10%, transparent); margin-top: 8px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--brand); border-radius: 3px; }
+  .alerts { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+  .alerts li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--warning) 14%, transparent); }
+  .alerts li.late { background: color-mix(in srgb, var(--critical) 12%, transparent); }
+  .alerts .ic { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; background: var(--warning); }
+  .alerts li.late .ic { background: var(--critical); }
+  .alerts a { color: inherit; }
+
+  .sync { font-size: 12.5px; color: var(--text-2); margin: 12px 0 0; }
+  .sync b { font-weight: 600; }
+
+  /* ตัวกรอง */
+  .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .filters button { flex: none; font-size: 13px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+
+  /* รายการ */
+  .group h3 { margin: 6px 2px 10px; font-size: 13px; font-weight: 600; color: var(--text-2); letter-spacing: .01em; }
+  .list { display: grid; gap: 12px; }
+  @media (min-width: 900px) { .list { grid-template-columns: 1fr 1fr; } }
+  .mat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); min-width: 0; }
+  .mat-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .mat-head b { font-weight: 600; font-size: 15.5px; display: block; }
+  .mat-head small { display: block; font-size: 12.5px; color: var(--text-2); }
+  .mat-note { margin: 6px 0 0; font-size: 12.5px; color: var(--text-3); }
+  .chip { flex: none; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; background: var(--surface-2); color: var(--text-2); }
+  .chip.ok { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good-ink); }
+  .chip.soon { background: color-mix(in srgb, var(--warning) 22%, transparent); color: var(--warning-ink); }
+  .chip.late { background: color-mix(in srgb, var(--critical) 14%, transparent); color: var(--critical-ink); }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .step {
+    display: grid; justify-items: start; gap: 4px; text-align: left; min-width: 0;
+    padding: 10px; border-radius: 10px; cursor: pointer;
+    border: 1px dashed color-mix(in srgb, var(--text) 22%, transparent); background: transparent;
+  }
+  .step .box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid color-mix(in srgb, var(--text) 30%, transparent); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; }
+  .step .lb { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .step .dt { font-size: 11.5px; color: var(--text-3); line-height: 1.35; }
+  .step.done { border-style: solid; border-color: color-mix(in srgb, var(--good) 45%, transparent); background: color-mix(in srgb, var(--good) 9%, transparent); }
+  .step.done .box { background: var(--good); border-color: var(--good); }
+  .step.done .dt { color: var(--good-ink); }
+  .step:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .spec { margin: 10px 0 0; font-size: 13px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
+  .spec span { color: var(--text-2); }
+  .empty { text-align: center; color: var(--text-2); padding: 24px; }
+
+  /* dialog */
+  dialog.dlg { border: none; border-radius: 16px; padding: 20px; width: min(420px, calc(100vw - 32px)); background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  dialog.dlg::backdrop { background: rgba(0,0,0,.45); }
+  .dlg h3 { margin: 0 0 4px; font-size: 17px; }
+  .dlg p { margin: 0 0 12px; font-size: 13.5px; color: var(--text-2); }
+  .dlg label { display: block; font-size: 13px; font-weight: 500; margin: 10px 0 6px; }
+  .dlg input, .dlg textarea, .dlg select { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+  .dlg textarea { min-height: 72px; resize: vertical; }
+  .stamp { font-size: 13px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+  .stamp b { font-weight: 600; }
+  .acts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+  .btn { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 500; }
+  .btn.pri { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn.danger { background: var(--critical); border-color: var(--critical); color: #fff; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0; transition: .2s; background: #222; color: #fff; font-size: 13.5px; padding: 10px 16px; border-radius: 999px; z-index: 50; pointer-events: none; max-width: calc(100vw - 32px); }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  @media (min-width: 900px) { .toast { bottom: 24px; } }
+
+  nav.bottom {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  nav.bottom a { color: var(--text-3); text-decoration: none; font-size: 11px; display: grid; justify-items: center; gap: 2px; padding: 4px 0; border-radius: 8px; white-space: nowrap; }
+  nav.bottom a svg { width: 22px; height: 22px; }
+  nav.bottom a.on { color: var(--brand); font-weight: 600; }
+  @media (min-width: 900px) { nav.bottom { display: none; } }
+  footer { max-width: 1180px; margin: 0 auto; padding: 8px 16px 24px; font-size: 12px; color: var(--text-3); text-align: center; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="logo" href="index.html" aria-label="กลับหน้ารายงาน">PRO<br>CON</a>
+    <div class="top-text">
+      <h1>วัสดุที่เจ้าของงานจัดซื้อ</h1>
+      <p id="pName"></p>
+    </div>
+    <button class="who" id="whoBtn" type="button"></button>
+  </div>
+</header>
+
+<main>
+  <div><a class="back" href="index.html">‹ กลับหน้ารายงานความคืบหน้า</a></div>
+
+  <section class="card">
+    <h2>สรุปสถานะ</h2>
+    <p class="sub">แตะช่องสถานะในแต่ละรายการเพื่อบันทึก ระบบจะลงวันที่และเวลาที่กดให้อัตโนมัติ</p>
+    <div class="sum" id="sum"></div>
+    <ul class="alerts" id="alerts"></ul>
+    <p class="sync" id="sync"></p>
+  </section>
+
+  <div class="filters" id="filters" role="toolbar" aria-label="กรองรายการ"></div>
+  <div id="groups"></div>
+</main>
+
+<footer>รายการวัสดุและกำหนดวันเข้าหน้างานจัดทำโดยผู้รับเหมาตามแผนงาน · สถานะบันทึกโดยเจ้าของงานหรือตัวแทน</footer>
+
+<nav class="bottom">
+  <a href="index.html#overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>ภาพรวม</a>
+  <a href="index.html#scurve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 17c5 0 6-10 16-11"/></svg>แผนงาน</a>
+  <a href="index.html#cameras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/></svg>กล้อง</a>
+  <a href="index.html#analysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>วิเคราะห์</a>
+  <a href="index.html#pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>งวดงาน</a>
+  <a href="materials.html" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>วัสดุ</a>
+</nav>
+
+<!-- ยืนยันการบันทึกสถานะ -->
+<dialog class="dlg" id="dlg">
+  <form method="dialog" id="dlgForm">
+    <h3 id="dTitle"></h3>
+    <p id="dItem"></p>
+    <div id="dBody"></div>
+    <div class="acts">
+      <button class="btn" value="cancel" type="submit" formnovalidate>ยกเลิก</button>
+      <button class="btn pri" id="dOk" value="ok" type="submit"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ผู้บันทึก -->
+<dialog class="dlg" id="whoDlg">
+  <form method="dialog" id="whoForm">
+    <h3>ผู้บันทึกสถานะ</h3>
+    <p>ชื่อนี้จะแสดงคู่กับวันที่ทุกครั้งที่กดบันทึก</p>
+    <label for="whoRole">บันทึกในฐานะ</label>
+    <select id="whoRole">
+      <option>เจ้าของงาน</option>
+      <option>ตัวแทนเจ้าของงาน</option>
+    </select>
+    <label for="whoName">ชื่อ (ไม่บังคับ)</label>
+    <input id="whoName" maxlength="40" placeholder="เช่น คุณสมชาย">
+    <div class="acts"><button class="btn pri" value="ok" type="submit">บันทึก</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  document.write('<script src="data/report-data.js?t=' + Date.now() + '"><\/script>');
+  document.write('<script src="data/materials-data.js?t=' + Date.now() + '"><\/script>');
+</script>
+<script>
+(function () {
+  const D = window.MATERIALS, R = window.REPORT || {};
+  const $ = id => document.getElementById(id);
+  if (!D) { $('groups').innerHTML = '<p class="empty">ไม่พบข้อมูลรายการวัสดุ (data/materials-data.js)</p>'; return; }
+  if (R.project) $('pName').textContent = R.project.name;
+
+  const STEPS = [
+    { f: 'spec',   label: 'เลือกสเป๊กแล้ว',     short: 'เลือกสเป๊ก',  note: 'สเป๊กที่เลือก (ยี่ห้อ รุ่น สี ขนาด)', ph: 'เช่น แกรนิตโต้ 60×60 สีเทาอ่อน ผิวด้าน' },
+    { f: 'paid',   label: 'ชำระเงินแล้ว',       short: 'ชำระเงิน',   note: 'หมายเหตุ (ไม่บังคับ)', ph: 'เช่น ชำระเต็มจำนวน / มัดจำ 50% / ร้านที่ซื้อ' },
+    { f: 'onsite', label: 'วัสดุเข้าหน้างานแล้ว', short: 'เข้าหน้างาน', note: 'หมายเหตุ (ไม่บังคับ)', ph: 'เช่น รับครบ 49 ตร.ม. / ขาด 2 กล่อง' }
+  ];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtD = d => new Date(d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+  const fmtT = d => new Date(d).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+  const DAY = 864e5;
+  const today = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
+  const daysLeft = it => Math.round((new Date(it.needBy + 'T00:00:00') - today()) / DAY);
+
+  /* ---------- ที่เก็บสถานะ: Google Sheet (ถ้าตั้ง syncUrl) หรือในเครื่องนี้ ---------- */
+  const LS = 'procon.materials.v1';
+  const remote = !!D.syncUrl;
+  let saved = {};
+  const loadLocal = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } };
+  async function load() {
+    if (!remote) { saved = loadLocal(); return; }
+    const r = await fetch(D.syncUrl + (D.syncUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
+    const j = await r.json(); if (j.error) throw new Error(j.error); saved = j.status || {};
+  }
+  async function save(id, f, val) {
+    if (!remote) {
+      const s = loadLocal(); (s[id] ||= {})[f] = val; localStorage.setItem(LS, JSON.stringify(s)); saved = s; return;
+    }
+    const send = async () => {
+      const r = await fetch(D.syncUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ id, field: f, ...val, key: localStorage.getItem(LS + '.pin') || '' }) });
+      return r.json();
+    };
+    let j = await send();
+    if (j.error === 'unauthorized') {
+      const pin = prompt('กรุณาใส่รหัส PIN สำหรับบันทึกสถานะ');
+      if (!pin) throw new Error('ยังไม่ได้ใส่ PIN');
+      localStorage.setItem(LS + '.pin', pin); j = await send();
+    }
+    if (j.error) throw new Error(j.error === 'unauthorized' ? 'PIN ไม่ถูกต้อง' : j.error);
+    saved = j.status || saved;
+  }
+  const stOf = id => {
+    const base = (D.status || {})[id] || {}, mine = saved[id] || {}, o = {};
+    STEPS.forEach(s => { const v = mine[s.f] || base[s.f]; if (v && v.done) o[s.f] = v; });
+    return o;
+  };
+
+  /* ---------- ผู้บันทึก ---------- */
+  const whoKey = LS + '.who';
+  const who = () => localStorage.getItem(whoKey) || '';
+  const paintWho = () => { $('whoBtn').textContent = who() ? '👤 ' + who() : '👤 ระบุผู้บันทึก'; };
+  function askWho() {
+    return new Promise(res => {
+      const w = who(); const [role, name] = w.split(' · ');
+      if (role) $('whoRole').value = role; $('whoName').value = name || '';
+      $('whoDlg').showModal();
+      $('whoDlg').addEventListener('close', () => {
+        if ($('whoDlg').returnValue === 'ok') {
+          const n = $('whoName').value.trim();
+          localStorage.setItem(whoKey, $('whoRole').value + (n ? ' · ' + n : ''));
+          paintWho();
+        }
+        res(who());
+      }, { once: true });
+    });
+  }
+  $('whoBtn').onclick = askWho; paintWho();
+
+  /* ---------- toast ---------- */
+  let tt;
+  const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); };
+
+  /* ---------- สถานะรวมของรายการ ---------- */
+  function overall(it) {
+    const st = stOf(it.id), n = STEPS.filter(s => st[s.f]).length, d = daysLeft(it);
+    if (n === 3) return { k: 'ok', t: '✓ ครบแล้ว', n };
+    if (st.onsite) return { k: 'ok', t: '✓ เข้าหน้างานแล้ว', n };
+    if (d < 0) return { k: 'late', t: `เลยกำหนด ${-d} วัน`, n };
+    if (d <= 14) return { k: 'soon', t: d === 0 ? 'ครบกำหนดวันนี้' : `อีก ${d} วัน`, n };
+    return { k: '', t: `อีก ${d} วัน`, n };
+  }
+
+  /* ---------- ตัวกรอง ---------- */
+  const FILTERS = [
+    { k: 'all', t: 'ทั้งหมด', fn: () => true },
+    { k: 'todo', t: 'ต้องดำเนินการ', fn: it => overall(it).n < 3 && overall(it).k !== 'ok' },
+    { k: 'due', t: 'ใกล้/เลยกำหนด', fn: it => ['soon', 'late'].includes(overall(it).k) },
+    { k: 'spec', t: 'ยังไม่เลือกสเป๊ก', fn: it => !stOf(it.id).spec },
+    { k: 'paid', t: 'ยังไม่ชำระ', fn: it => !stOf(it.id).paid },
+    { k: 'done', t: 'ครบแล้ว', fn: it => overall(it).k === 'ok' }
+  ];
+  let filter = 'all';
+
+  function render() {
+    const items = D.items, N = items.length;
+    // สรุป
+    $('sum').innerHTML = STEPS.map(s => {
+      const c = items.filter(it => stOf(it.id)[s.f]).length;
+      return `<div class="tile"><div class="k">${s.short}</div><div class="v num">${c}<small> / ${N}</small></div><div class="bar"><i style="width:${c / N * 100}%"></i></div></div>`;
+    }).join('');
+    const due = items.map(it => ({ it, o: overall(it) })).filter(x => ['soon', 'late'].includes(x.o.k))
+      .sort((a, b) => daysLeft(a.it) - daysLeft(b.it));
+    $('alerts').innerHTML = due.map(({ it, o }) => {
+      const st = stOf(it.id), miss = STEPS.filter(s => !st[s.f]).map(s => s.short).join(', ');
+      return `<li class="${o.k}"><span class="ic">!</span><span><a href="#${it.id}"><b>${esc(it.name)}</b></a> ต้องเข้าหน้างาน ${fmtD(it.needBy)} (${o.t}) · ยังไม่ได้${esc(miss)}</span></li>`;
+    }).join('');
+    $('sync').innerHTML = remote
+      ? 'บันทึกลงระบบกลาง (Google Sheet) · ทุกคนที่เปิดลิงก์นี้เห็นสถานะเดียวกัน'
+      : '<b>ⓘ โหมดทดลอง:</b> สถานะที่กดจะบันทึกไว้เฉพาะในเครื่องนี้ ยังไม่ได้เชื่อมระบบกลาง';
+
+    // ตัวกรอง
+    $('filters').innerHTML = FILTERS.map(f => {
+      const c = items.filter(f.fn).length;
+      return `<button type="button" data-k="${f.k}" aria-pressed="${f.k === filter}">${f.t} <span class="num">${c}</span></button>`;
+    }).join('');
+
+    // รายการ แยกหมวด
+    const fn = FILTERS.find(f => f.k === filter).fn;
+    const shown = items.filter(fn);
+    const groups = [...new Set(shown.map(i => i.group))];
+    $('groups').innerHTML = !shown.length ? '<p class="empty">ไม่มีรายการในกลุ่มนี้</p>' : groups.map(g => `
+      <section class="group"><h3>${esc(g)}</h3><div class="list">${shown.filter(i => i.group === g).map(card).join('')}</div></section>`).join('');
+  }
+
+  function card(it) {
+    const st = stOf(it.id), o = overall(it);
+    return `<article class="mat" id="${esc(it.id)}">
+      <div class="mat-head">
+        <div><b>${esc(it.name)}</b><small>${esc(it.qty)} · ต้องเข้าหน้างาน <span class="num">${fmtD(it.needBy)}</span></small></div>
+        <span class="chip ${o.k}">${o.t}</span>
+      </div>
+      ${it.note ? `<p class="mat-note">${esc(it.note)}</p>` : ''}
+      <div class="steps">${STEPS.map(s => {
+        const v = st[s.f];
+        return `<button type="button" class="step ${v ? 'done' : ''}" data-id="${esc(it.id)}" data-f="${s.f}" aria-pressed="${!!v}">
+          <span class="box">${v ? '✓' : ''}</span>
+          <span class="lb">${s.short}</span>
+          <span class="dt">${v ? `<span class="num">${fmtD(v.at)} ${fmtT(v.at)}</span><br>${esc(v.by || '')}` : 'แตะเพื่อบันทึก'}</span>
+        </button>`;
+      }).join('')}</div>
+      ${st.spec && st.spec.text ? `<p class="spec"><span>สเป๊กที่เลือก:</span> ${esc(st.spec.text)}</p>` : ''}
+      ${STEPS.slice(1).filter(s => st[s.f] && st[s.f].text).map(s => `<p class="spec"><span>${s.short}:</span> ${esc(st[s.f].text)}</p>`).join('')}
+    </article>`;
+  }
+
+  /* ---------- กดบันทึก / ยกเลิกสถานะ ---------- */
+  document.addEventListener('click', async e => {
+    const fb = e.target.closest('.filters button');
+    if (fb) { filter = fb.dataset.k; render(); return; }
+    const b = e.target.closest('.step'); if (!b) return;
+    const it = D.items.find(i => i.id === b.dataset.id), s = STEPS.find(x => x.f === b.dataset.f);
+    const cur = stOf(it.id)[s.f];
+    if (!who() && !(await askWho())) return;
+    const now = new Date();
+    $('dItem').textContent = it.name;
+    if (cur) {
+      $('dTitle').textContent = `ยกเลิกสถานะ “${s.label}”?`;
+      $('dBody').innerHTML = `<div class="stamp">บันทึกไว้เมื่อ <b class="num">${fmtD(cur.at)} ${fmtT(cur.at)}</b> โดย ${esc(cur.by || '-')}</div>`;
+      $('dOk').textContent = 'ยกเลิกสถานะนี้'; $('dOk').className = 'btn danger';
+    } else {
+      $('dTitle').textContent = s.label;
+      $('dBody').innerHTML = `<div class="stamp">วันที่บันทึก <b class="num">${fmtD(now)} ${fmtT(now)}</b><br>ผู้บันทึก ${esc(who())}</div>
+        <label for="dText">${s.note}</label><textarea id="dText" placeholder="${esc(s.ph)}" maxlength="300"></textarea>`;
+      $('dOk').textContent = 'ยืนยัน'; $('dOk').className = 'btn pri';
+    }
+    const dlg = $('dlg'); dlg.showModal();
+    dlg.addEventListener('close', async () => {
+      if (dlg.returnValue !== 'ok') return;
+      const at = new Date().toISOString();   // เวลาที่กดยืนยันจริง
+      const val = cur ? { done: false, at, by: who(), text: '' }
+                      : { done: true, at, by: who(), text: ($('dText')?.value || '').trim() };
+      try { await save(it.id, s.f, val); render(); toast(cur ? 'ยกเลิกสถานะแล้ว' : `บันทึก “${s.label}” แล้ว`); }
+      catch (err) { toast('บันทึกไม่สำเร็จ: ' + err.message); }
+    }, { once: true });
+  });
+
+  // โหลดสถานะล่าสุด และโหลดใหม่เมื่อกลับมาที่หน้านี้
+  const refresh = () => load().then(render).catch(err => { render(); toast('โหลดสถานะไม่สำเร็จ: ' + err.message); });
+  render(); refresh();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && remote) refresh(); });
+})();
+</script>
+</body>
+</html>
