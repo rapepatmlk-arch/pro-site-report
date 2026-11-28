@@ -237,7 +237,7 @@ window.REPORT = {
     }
   ],
   "analysis": {
-    "summary": "ภาพรวมช้ากว่าแผนเล็กน้อย สาเหตุหลักจากฝนตก 3 วันในสัปดาห์นี้ คาดว่าตามทันได้ภายใน 2 สัปดาห์ถ้าเพิ่มคนงานโครงสร้าง",
+    "summary": "ภาพรวมช้ากว่าแผนเล็กน้อย สาเหตุหลักจากแรงงานน้อยกว่าแผนต่อเนื่อง ประกอบกับฝนตก 3 วันในสัปดาห์นี้ คาดว่าตามทันได้ภายใน 2 สัปดาห์ถ้าผู้รับเหมาเพิ่มคนงานโครงสร้างอีก 3–4 คน",
     "done": [
       "เทคอนกรีตพื้นชั้น 2 ครบทั้งหมด",
       "ถอดแบบหล่อคานชั้น 1 แล้ว",
@@ -331,6 +331,151 @@ window.REPORT = {
       {
         "image": "drone/roof.jpg",
         "caption": "มุมเฉียง · พื้นชั้น 2 และแนวคาน"
+      }
+    ]
+  },
+  "labor": {
+    "days": [
+      {
+        "date": "2026-11-16",
+        "seen": 8,
+        "reported": 9,
+        "required": 8.5,
+        "start": "07:35",
+        "end": "17:10",
+        "rain": false
+      },
+      {
+        "date": "2026-11-17",
+        "seen": 9,
+        "reported": 9,
+        "required": 8.5,
+        "start": "07:30",
+        "end": "17:20",
+        "rain": false
+      },
+      {
+        "date": "2026-11-18",
+        "seen": 8,
+        "reported": 9,
+        "required": 8.5,
+        "start": "07:40",
+        "end": "17:05",
+        "rain": false
+      },
+      {
+        "date": "2026-11-19",
+        "seen": 7,
+        "reported": 8,
+        "required": 8.5,
+        "start": "07:45",
+        "end": "17:00",
+        "rain": false
+      },
+      {
+        "date": "2026-11-20",
+        "seen": 8,
+        "reported": 8,
+        "required": 8.5,
+        "start": "07:30",
+        "end": "16:55",
+        "rain": false
+      },
+      {
+        "date": "2026-11-21",
+        "seen": 6,
+        "reported": 7,
+        "required": 8.5,
+        "start": "07:50",
+        "end": "16:30",
+        "rain": false
+      },
+      {
+        "date": "2026-11-22",
+        "off": true
+      },
+      {
+        "date": "2026-11-23",
+        "seen": 6,
+        "reported": 8,
+        "required": 8.5,
+        "start": "07:45",
+        "end": "16:40",
+        "rain": false
+      },
+      {
+        "date": "2026-11-24",
+        "seen": 4,
+        "reported": 7,
+        "required": 8.5,
+        "start": "08:30",
+        "end": "15:10",
+        "rain": true
+      },
+      {
+        "date": "2026-11-25",
+        "seen": 3,
+        "reported": 7,
+        "required": 8.3,
+        "start": "09:10",
+        "end": "14:40",
+        "rain": true
+      },
+      {
+        "date": "2026-11-26",
+        "seen": 5,
+        "reported": 7,
+        "required": 8.3,
+        "start": "08:15",
+        "end": "16:20",
+        "rain": true
+      },
+      {
+        "date": "2026-11-27",
+        "seen": 6,
+        "reported": 7,
+        "required": 8.3,
+        "start": "07:40",
+        "end": "16:50",
+        "rain": false
+      },
+      {
+        "date": "2026-11-28",
+        "seen": 6,
+        "reported": 8,
+        "required": 9.1,
+        "start": "07:35",
+        "end": "16:45",
+        "rain": false
+      },
+      {
+        "date": "2026-11-29",
+        "off": true
+      },
+      {
+        "date": "2026-11-30",
+        "seen": 5,
+        "reported": 7,
+        "required": 9.1,
+        "start": "07:50",
+        "end": "16:30",
+        "rain": false
+      }
+    ],
+    "shortThreshold": 0.8,
+    "childAlerts": [
+      {
+        "at": "2026-11-28T15:20:00+07:00",
+        "camera": "กล้อง 2 · มุมหลังบ้าน",
+        "where": "บริเวณกองวัสดุหลังบ้าน",
+        "status": "pending"
+      },
+      {
+        "at": "2026-11-21T12:05:00+07:00",
+        "camera": "กล้อง 1 · มุมหน้าบ้าน",
+        "where": "หน้าบ้าน",
+        "status": "dismissed",
+        "note": "ตรวจภาพแล้วเป็นผู้ใหญ่ตัวเล็ก"
       }
     ]
   },

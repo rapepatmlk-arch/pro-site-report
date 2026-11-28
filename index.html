@@ -185,6 +185,32 @@
   .lvl { font-size: 12px; font-weight: 600; display: block; }
   .lvl.good { color: var(--good-ink); } .lvl.warning { color: var(--warning-ink); } .lvl.serious { color: var(--serious-ink); } .lvl.critical { color: var(--critical); }
   .issues li { flex-wrap: nowrap; }
+
+  /* ---------- แรงงาน ---------- */
+  .child { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; margin-bottom: 12px; font-size: 14px; }
+  .child.alert { background: color-mix(in srgb, var(--warning) 16%, transparent); }
+  .child.alert.confirmed { background: color-mix(in srgb, var(--critical) 13%, transparent); }
+  .child.clear { background: var(--surface-2); color: var(--text-2); font-size: 13px; padding: 9px 12px; }
+  .child b { font-weight: 600; }
+  .child small { display: block; color: var(--text-2); font-size: 12.5px; }
+  .verdict { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font-size: 14px; }
+  .verdict .body { min-width: 0; }
+  .lb-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .lb-tiles .tile { padding: 10px 12px; }
+  .lb-tiles .tile .v { font-size: 20px; }
+  .lb-chart { position: relative; height: 190px; margin-top: 10px; padding: 0 0 34px 26px; touch-action: pan-y; }
+  .lb-plot { position: absolute; left: 26px; right: 0; top: 8px; bottom: 34px; }
+  .lb-grid { position: absolute; left: -26px; right: 0; border-top: 1px solid var(--grid); font-size: 11px; color: var(--text-3); }
+  .lb-grid span { position: absolute; top: -8px; left: 0; width: 20px; text-align: right; }
+  .lb-cols { position: absolute; inset: 0; display: flex; gap: 3px; }
+  .lb-col { flex: 1; position: relative; min-width: 0; cursor: pointer; }
+  .lb-col .bar { position: absolute; left: 18%; right: 18%; bottom: 0; background: var(--series-actual); border-radius: 4px 4px 0 0; }
+  .lb-col .need { position: absolute; left: 6%; right: 6%; height: 2px; background: var(--text); border-radius: 1px; }
+  .lb-col .val { position: absolute; left: 0; right: 0; text-align: center; font-size: 11.5px; font-weight: 600; }
+  .lb-col .x { position: absolute; left: -4px; right: -4px; top: 100%; margin-top: 4px; text-align: center; font-size: 10.5px; color: var(--text-3); line-height: 1.25; white-space: nowrap; }
+  .lb-col.off .x { opacity: .7; }
+  .lb-col.hov { background: color-mix(in srgb, var(--text) 6%, transparent); border-radius: 4px; }
+  .lb-note { margin: 10px 0 0; font-size: 12.5px; color: var(--text-3); }
   .issues .body { min-width: 0; }
 
   /* ---------- installments ---------- */
@@ -320,6 +346,26 @@
       <span><span class="swatch" style="background:var(--series-actual)"></span>ทำได้จริง</span>
     </div>
     <div class="cats" id="cats"></div>
+  </section>
+
+  <!-- แรงงานหน้างาน -->
+  <section class="card span-12" id="labor">
+    <h2>แรงงานหน้างาน</h2>
+    <p class="sub">นับจากภาพกล้องทุก 30 นาที (จำนวนคนสูงสุดที่เห็นพร้อมกันในวันนั้น) เทียบกับจำนวนที่แผนงานต้องการ · แตะที่แท่งเพื่อดูรายละเอียด</p>
+    <div class="child" id="childBox"></div>
+    <div class="verdict" id="lbVerdict"></div>
+    <div class="lb-tiles" id="lbTiles"></div>
+    <div class="legend" style="margin-top:14px">
+      <span><span class="swatch" style="background:var(--series-actual)"></span>เห็นจากกล้อง</span>
+      <span><span class="ln" style="background:var(--text)"></span>แผนต้องการ</span>
+      <span>☂ ฝนตก</span>
+    </div>
+    <div class="lb-chart" id="lbChart"><div class="tip" id="lbTip"></div></div>
+    <details class="table-view">
+      <summary>ดูเป็นตาราง</summary>
+      <div class="tbl-scroll"><table id="lbTable"></table></div>
+    </details>
+    <p class="lb-note">ⓘ กล้องมองไม่เห็นคนที่ทำงานในตัวอาคาร ตัวเลขจากกล้องจึงอาจต่ำกว่าจริง โดยเฉพาะช่วงงานภายใน · จำนวนที่แผนต้องการคำนวณจากค่าแรงใน BOQ ของงานที่อยู่ในช่วงนั้น</p>
   </section>
 
   <!-- กล้อง -->
@@ -653,12 +699,121 @@ function build() {
     } else if (e.target === lb || e.target.closest('#lb')) lb.close();
   });
 
+  const lvlName = { good: 'เรียบร้อย', warning: 'ควรติดตาม', serious: 'ต้องแก้ไข', critical: 'เร่งด่วน' };
+  const lvlIcon = { good: '✓', warning: '!', serious: '!', critical: '!!' };
+
+  /* ---------- แรงงานหน้างาน ---------- */
+  const laborIssues = [];
+  (function labor() {
+    const L = R.labor, sec = $('labor');
+    if (!L || !L.days || !L.days.length) { sec.remove(); return; }
+    const thr = L.shortThreshold || 0.8;
+    const dShort = d => new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+    const dWk = d => ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][new Date(d + 'T00:00:00').getDay()];
+    const one = n => (Math.round(n * 10) / 10).toLocaleString('th-TH', { maximumFractionDigits: 1 });
+    const work = L.days.filter(d => !d.off);
+
+    // --- สัปดาห์ล่าสุด (7 วันปฏิทินถึงวันที่รายงาน) ---
+    const last = L.days[L.days.length - 1].date;
+    const from = new Date(new Date(last + 'T00:00:00') - 6 * 864e5).toISOString().slice(0, 10);
+    const wk = work.filter(d => d.date >= from);
+    const dry = wk.filter(d => !d.rain);
+    const avg = (a, k) => a.length ? a.reduce((s, d) => s + (d[k] || 0), 0) / a.length : 0;
+    const base = dry.length ? dry : wk;                 // วันฝนตกไม่นำมาตัดสินเรื่องแรงงาน
+    const seenAvg = avg(base, 'seen'), needAvg = avg(base, 'required'), repAvg = avg(base, 'reported');
+    const ratio = needAvg ? seenAvg / needAvg : 1;
+    const rainN = wk.filter(d => d.rain).length;
+    const gap = R.progress.actual - R.progress.planned;
+    const short = ratio < thr, late = gap <= -1;
+    const rainTxt = rainN ? ` · มีฝนตก ${rainN} วัน (ไม่นำมาคิด)` : '';
+    const figure = `แรงงานเฉลี่ย ${one(seenAvg)} คน/วัน จากที่แผนต้องการ ${one(needAvg)} คน/วัน (${Math.round(ratio * 100)}%)`;
+    let level, head, text;
+    if (late && short) {
+      level = 'serious'; head = 'งานช้าเนื่องจากแรงงานไม่เพียงพอ';
+      text = `งานช้ากว่าแผน ${pct(-gap)}% และ${figure}${rainTxt} — ประเมินว่าสาเหตุหลักมาจากแรงงานไม่เพียงพอ ควรให้ผู้รับเหมาเพิ่มคนงานอีกประมาณ ${Math.max(1, Math.ceil(needAvg - seenAvg))} คน`;
+    } else if (late) {
+      level = 'warning'; head = 'แรงงานใกล้เคียงแผน แต่งานช้า';
+      text = `งานช้ากว่าแผน ${pct(-gap)}% แต่${figure}${rainTxt} — สาเหตุน่าจะมาจากปัจจัยอื่น เช่น วัสดุ สภาพอากาศ หรือประสิทธิภาพการทำงาน`;
+    } else if (short) {
+      level = 'warning'; head = 'แรงงานน้อยกว่าแผน';
+      text = `${figure}${rainTxt} — งานยังเป็นไปตามแผน แต่ถ้าแรงงานน้อยต่อเนื่องอาจทำให้งานช้าได้`;
+    } else {
+      level = 'good'; head = 'แรงงานเพียงพอตามแผน'; text = `${figure}${rainTxt}`;
+    }
+    if (repAvg - seenAvg >= 1.5) text += ` · ผู้รับเหมารายงานใน Daily Report เฉลี่ย ${one(repAvg)} คน/วัน มากกว่าที่กล้องเห็น อาจมีคนทำงานในจุดที่กล้องมองไม่เห็น ควรสอบถามเพิ่ม`;
+    $('lbVerdict').innerHTML = `<span class="ic ${level}">${lvlIcon[level]}</span><span class="body"><span class="lvl ${level}">${head}</span>${esc(text)}</span>`;
+    laborIssues.push({ level, text: `${head}: ${text}` });
+
+    // --- tiles ---
+    const today = work[work.length - 1];
+    $('lbTiles').innerHTML = [
+      [`วันล่าสุด`, `${today.seen}<small> / ${one(today.required)} คน</small>`],
+      ['เฉลี่ยสัปดาห์นี้', `${one(seenAvg)}<small> คน/วัน</small>`],
+      ['เทียบกับแผน', `${Math.round(ratio * 100)}<small>%</small>`],
+    ].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v num">${v}</div></div>`).join('');
+
+    // --- เด็กในไซต์งาน ---
+    const alerts = (L.childAlerts || []).filter(a => a.status !== 'dismissed').sort((a, b) => b.at.localeCompare(a.at));
+    const dismissed = (L.childAlerts || []).filter(a => a.status === 'dismissed').length;
+    if (alerts.length) {
+      const a = alerts[0], conf = a.status === 'confirmed';
+      const when = `${fmtDate(a.at, { day: 'numeric', month: 'short' })} ${fmtTime(a.at)}`;
+      $('childBox').className = 'child alert' + (conf ? ' confirmed' : '');
+      $('childBox').innerHTML = `<span class="ic ${conf ? 'critical' : 'warning'}">!</span><span><b>${conf ? 'ยืนยันว่ามีเด็กเข้าไซต์งาน' : 'พบบุคคลที่อาจเป็นเด็กในไซต์งาน'}</b>
+        <small>${when} · ${esc(a.camera)} · ${esc(a.where || '')} · ${conf ? 'แจ้งผู้รับเหมาแล้ว ห้ามเด็กเข้าพื้นที่ก่อสร้าง' : 'รอผู้ควบคุมงานตรวจสอบภาพ'}${alerts.length > 1 ? ` · และอีก ${alerts.length - 1} ครั้ง` : ''}</small></span>`;
+      laborIssues.push({ level: conf ? 'critical' : 'warning',
+        text: conf ? `พบเด็กเข้าไซต์งาน (${when}, ${a.camera}) — ต้องห้ามเด็กเข้าพื้นที่ก่อสร้าง ตามกฎหมายคุ้มครองแรงงานและเพื่อความปลอดภัย`
+                   : `กล้องพบบุคคลที่อาจเป็นเด็กในไซต์งาน (${when}, ${a.camera}) — รอผู้ควบคุมงานตรวจสอบภาพ` });
+    } else {
+      $('childBox').className = 'child clear';
+      $('childBox').innerHTML = `✓ ไม่พบเด็กในไซต์งาน${dismissed ? ` · ตรวจภาพแจ้งเตือนแล้ว ${dismissed} ครั้ง ไม่ใช่เด็ก` : ''}`;
+    }
+
+    // --- กราฟแท่งรายวัน ---
+    const max = Math.max(5, ...work.map(d => Math.max(d.seen || 0, d.reported || 0, d.required || 0)));
+    const top = Math.ceil(max / 5) * 5, Y = v => (v / top * 100) + '%';
+    const ticks = []; for (let v = 0; v <= top; v += top > 15 ? 10 : 5) ticks.push(v);
+    const lastWork = today.date;
+    $('lbChart').insertAdjacentHTML('afterbegin', `<div class="lb-plot">
+      ${ticks.map(v => `<div class="lb-grid" style="bottom:${Y(v)}"><span class="num">${v}</span></div>`).join('')}
+      <div class="lb-cols">${L.days.map((d, i) => d.off
+        ? `<div class="lb-col off" data-i="${i}"><div class="x">${dWk(d.date)}<br>–</div></div>`
+        : `<div class="lb-col" data-i="${i}">
+            <div class="bar" style="height:${Y(d.seen)}"></div>
+            <div class="need" style="bottom:calc(${Y(d.required)} - 1px)"></div>
+            ${d.date === lastWork ? `<div class="val num" style="bottom:calc(${Y(Math.max(d.seen, d.required))} + 4px)">${d.seen}</div>` : ''}
+            <div class="x">${d.rain ? '☂' : dWk(d.date)}<br><span class="num">${new Date(d.date + 'T00:00:00').getDate()}</span></div>
+          </div>`).join('')}</div></div>`);
+    const tip = $('lbTip'), chart = $('lbChart');
+    const show = col => {
+      chart.querySelectorAll('.lb-col.hov').forEach(c => c.classList.remove('hov'));
+      const d = L.days[+col.dataset.i]; col.classList.add('hov');
+      tip.innerHTML = d.off ? `<div class="t-h">${dWk(d.date)} ${dShort(d.date)}</div><div class="t-r">วันหยุด</div>`
+        : `<div class="t-h">${dWk(d.date)} ${dShort(d.date)}${d.rain ? ' · ☂ ฝนตก' : ''}</div>
+           <div class="t-r">เห็นจากกล้อง <b class="num">${d.seen} คน</b></div>
+           <div class="t-r">แผนต้องการ <b class="num">${one(d.required)} คน</b></div>
+           <div class="t-r">ผู้รับเหมารายงาน <b class="num">${d.reported ?? '–'} คน</b></div>
+           <div class="t-r">เวลาทำงาน <b class="num">${d.start || '–'}–${d.end || '–'}</b></div>`;
+      const cr = chart.getBoundingClientRect(), r = col.getBoundingClientRect();
+      tip.classList.add('show');
+      const left = r.left - cr.left + r.width / 2 - tip.offsetWidth / 2;
+      tip.style.left = Math.max(0, Math.min(cr.width - tip.offsetWidth, left)) + 'px'; tip.style.top = '-6px';
+    };
+    const hide = () => { tip.classList.remove('show'); chart.querySelectorAll('.lb-col.hov').forEach(c => c.classList.remove('hov')); };
+    chart.addEventListener('pointerover', e => { const c = e.target.closest('.lb-col'); if (c) show(c); });
+    chart.addEventListener('click', e => { const c = e.target.closest('.lb-col'); c ? show(c) : hide(); });
+    chart.addEventListener('pointerleave', hide);
+
+    // --- ตาราง ---
+    $('lbTable').innerHTML = `<thead><tr><th>วันที่</th><th>กล้อง</th><th>แผน</th><th>Daily Report</th><th>เวลา</th></tr></thead><tbody>` +
+      L.days.map(d => d.off ? `<tr><td>${dWk(d.date)} ${dShort(d.date)}</td><td colspan="4">หยุด</td></tr>`
+        : `<tr><td>${dWk(d.date)} ${dShort(d.date)}${d.rain ? ' ☂' : ''}</td><td class="num">${d.seen}</td><td class="num">${one(d.required)}</td><td class="num">${d.reported ?? '–'}</td><td class="num">${d.start || '–'}–${d.end || '–'}</td></tr>`).join('') + '</tbody>';
+  })();
+
   /* ---------- analysis ---------- */
   const A = R.analysis;
   $('aSummary').innerHTML = `<span class="ai-tag">สรุป</span>${esc(A.summary)}`;
-  const lvlName = { good: 'เรียบร้อย', warning: 'ควรติดตาม', serious: 'ต้องแก้ไข', critical: 'เร่งด่วน' };
-  const lvlIcon = { good: '✓', warning: '!', serious: '!', critical: '!!' };
-  $('aIssues').innerHTML = A.issues.map(i => `<li><span class="ic ${i.level}">${lvlIcon[i.level]}</span>
+  $('aIssues').innerHTML = [...laborIssues, ...A.issues].map(i => `<li><span class="ic ${i.level}">${lvlIcon[i.level]}</span>
     <span class="body"><span class="lvl ${i.level}">${lvlName[i.level]}</span>${esc(i.text)}</span></li>`).join('');
   $('aDone').innerHTML = A.done.map(t => `<li><span class="ic done">✓</span><span>${esc(t)}</span></li>`).join('');
   $('aNext').innerHTML = A.next.map(t => `<li><span class="ic todo">→</span><span>${esc(t)}</span></li>`).join('');
