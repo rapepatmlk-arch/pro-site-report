@@ -79,8 +79,88 @@ stages.append({
     } for m in stubs],
 })
 
-xs = [m["x"] for s in stages for m in s["members"]]
-zs = [m["z"] for s in stages for m in s["members"]]
+# ---------- เสา / คาน / พื้น รายชั้น ----------
+def beam_label(m):
+    if abs(m["z1"] - m["z2"]) < 0.05:
+        return f"คาน แนว {gname(gz, m['z1'])} ({gname(gx, min(m['x1'], m['x2']))}–{gname(gx, max(m['x1'], m['x2']))})"
+    if abs(m["x1"] - m["x2"]) < 0.05:
+        return f"คาน แนว {gname(gx, m['x1'])} ({gname(gz, min(m['z1'], m['z2']))}–{gname(gz, max(m['z1'], m['z2']))})"
+    return f"คาน {m['id']}"
+
+
+def first_line(s):
+    return (s or "").split("\n")[0]
+
+
+COL_ITEMS = lambda sid, m: [
+    {"id": f"{m['id']}@{sid}:pre", "label": "ก่อนเข้าแบบ (เหล็กยืน เหล็กปลอก ระยะ ความดิ่ง)", "critical": True,
+     "ai": f"เหล็กเสาก่อนเข้าแบบ สเปก {first_line(m.get('spec'))} : จำนวนเหล็กยืนโดยประมาณ ระยะเหล็กปลอก ความดิ่ง ลูกปูนกันระยะหุ้ม"},
+    {"id": f"{m['id']}@{sid}:post", "label": "หลังถอดแบบ", "critical": False,
+     "ai": "เสาหลังถอดแบบ: โพรง (honeycomb) รอยร้าว เหล็กโผล่ เสาไม่ได้ดิ่งชัดเจน"},
+]
+BEAM_ITEMS = lambda sid, m: [
+    {"id": f"{m['id']}@{sid}:pre", "label": "ก่อนเทคอนกรีต (เหล็กบน-ล่าง เหล็กปลอก แบบท้องคาน ค้ำยัน)", "critical": True,
+     "ai": f"คานก่อนเท สเปก {m.get('spec','').replace(chr(10),' | ')} : จำนวนเหล็กบน/ล่างโดยประมาณ ระยะปลอกช่วงปลายคานถี่กว่ากลางคาน ลูกปูน แบบและค้ำยันมั่นคง"},
+    {"id": f"{m['id']}@{sid}:post", "label": "หลังถอดแบบ", "critical": False,
+     "ai": "คานหลังถอดแบบ: โพรง รอยร้าว ท้องคานแอ่น เหล็กโผล่"},
+]
+SLAB_ITEMS = lambda sid, m: [
+    {"id": f"{m['id']}@{sid}:pre", "label": "ก่อนเทคอนกรีต (เหล็กตะแกรง ลูกปูน ท่อร้อยสายฝังพื้น)", "critical": True,
+     "ai": f"พื้นก่อนเท สเปก {m.get('spec','').replace(chr(10),' | ')} : ระยะตะแกรงเหล็กสม่ำเสมอ มีลูกปูนรอง เหล็กไม่จมติดแบบ ท่อร้อยสายวางเรียบร้อย"},
+    {"id": f"{m['id']}@{sid}:post", "label": "หลังเท / หลังถอดแบบ", "critical": False,
+     "ai": "พื้นหลังเท: รอยร้าว ผิวไม่เรียบ น้ำขัง โพรงใต้ท้องพื้น"},
+]
+TICKET = lambda sid: {"id": f"{sid}:ticket", "label": "รูปใบส่งคอนกรีต (ทุกคันรถ)", "critical": False,
+                      "ai": "อ่านใบส่งคอนกรีต: กำลังอัด ปริมาณ เวลาออกจากโรงงาน เทียบสเปก 240 ksc และเวลาเกิน 2 ชม. หรือไม่"}
+
+cols = [m for m in d["members"] if m["kind"] == "column"]
+beams = [m for m in d["members"] if m["kind"] == "beam"]
+slabs = [m for m in d["members"] if m["kind"] == "slab"]
+
+
+def col_member(sid, m, floor):
+    return {"id": m["id"], "shape": "box", "label": f"เสา {label(m['x'], m['z'])}", "type": m["type"], "x": m["x"], "z": m["z"],
+            "w": m["b"], "d": m["h"], "spec": first_line(m.get("spec")) + f" · ช่วง{floor}", "items": COL_ITEMS(sid, m)}
+
+
+def beam_member(sid, m):
+    return {"id": m["id"], "shape": "line", "label": beam_label(m), "type": m["type"], "x1": m["x1"], "z1": m["z1"], "x2": m["x2"], "z2": m["z2"],
+            "x": (m["x1"] + m["x2"]) / 2, "z": (m["z1"] + m["z2"]) / 2, "w": m["w"], "spec": m.get("spec", "").replace("\n", " · "),
+            "items": BEAM_ITEMS(sid, m)}
+
+
+def slab_member(sid, m):
+    return {"id": m["id"], "shape": "area", "label": f"พื้น {m['id']}", "type": m["type"], "x1": m["x1"], "z1": m["z1"], "x2": m["x2"], "z2": m["z2"],
+            "x": (m["x1"] + m["x2"]) / 2, "z": (m["z1"] + m["z2"]) / 2, "spec": m.get("spec", "").replace("\n", " · "),
+            "items": SLAB_ITEMS(sid, m)}
+
+
+def add(sid, name, task, members):
+    if not members:
+        return
+    members.sort(key=lambda m: (round(m["z"], 2), round(m["x"], 2)))
+    seen = {}
+    for m in members:
+        seen[m["label"]] = seen.get(m["label"], 0) + 1
+    for m in members:                       # ชื่อซ้ำ → เติมรหัสชิ้นส่วน
+        if seen[m["label"]] > 1:
+            m["label"] += f" · {m['id']}"
+    stages.append({"id": sid, "name": name, "task": task, "due": tasks[task]["start"], "general": [TICKET(sid)], "members": members})
+
+
+lvl = lambda v, t: abs(v - t) < 0.06
+add("gbeam", "งานคานคอดิน", "lift:1", [beam_member("gbeam", m) for m in beams if lvl(m["y1"], 0.4)])
+add("slab1", "งานพื้นชั้น 1", "lift:1", [slab_member("slab1", m) for m in slabs if m["y1"] < 1])
+add("col1", "งานเสาชั้น 1", "lift:2", [col_member("col1", m, "ชั้น 1") for m in cols if m["y0"] < 3.0 and m["y1"] > 1.0])
+add("beam2", "งานคานชั้น 2", "lift:3", [beam_member("beam2", m) for m in beams if lvl(m["y1"], 3.5) or lvl(m["y1"], 1.95)])
+add("slab2", "งานพื้นชั้น 2", "lift:3", [slab_member("slab2", m) for m in slabs if m["y1"] > 3])
+add("col2", "งานเสาชั้น 2", "lift:4", [col_member("col2", m, "ชั้น 2") for m in cols if m["y1"] > 4.0])
+add("rbeam", "งานคานหลังคา", "lift:4", [beam_member("rbeam", m) for m in beams if lvl(m["y1"], 6.75)])
+
+pts = [(m["x"], m["z"]) for s in stages for m in s["members"]] + \
+      [(m[k1], m[k2]) for s in stages for m in s["members"] if m.get("shape") in ("line", "area") for k1, k2 in (("x1", "z1"), ("x2", "z2"))]
+xs = [p[0] for p in pts]
+zs = [p[1] for p in pts]
 plan = {
     "project": d["project"]["name"],
     "grid": {"x": gx, "z": gz},

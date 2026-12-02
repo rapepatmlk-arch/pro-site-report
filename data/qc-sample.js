@@ -39,5 +39,37 @@
   });
   add('C5-6B:pre', '2026-11-07T09:30:00+07:00', ai('mismatch', 'รูปเป็นกองแบบหล่อ ไม่เห็นเหล็กตอม่อ'));
 
+  // เสา / คาน / พื้น — สร้างจากแผน QC ให้สอดคล้องกับความคืบหน้าตัวอย่าง (โครงสร้างชั้น 2 กำลังทำ)
+  const plan = window.QC_PLAN;
+  const day = (due, k) => { const t = new Date(due + 'T09:00:00+07:00'); t.setDate(t.getDate() + k); return t.toISOString(); };
+  const st = id => plan && plan.stages.find(s => s.id === id);
+  const done = (s, opts) => {
+    if (!s) return;
+    add(s.id + ':ticket', day(s.due, 2), ai('pass', 'ใบส่งคอนกรีต 240 ksc เวลาถึงหน้างานปกติ'), ok(null, day(s.due, 2)));
+    s.members.forEach((m, i) => {
+      const [pre, post] = m.items, d = day(s.due, 1 + (i % 4));
+      if (i === opts.issue) { add(pre.id, d, ai('issue', opts.issueText, opts.issueList)); return; }
+      if (i === opts.missingPost) { add(pre.id, d, pass, ok(null, d)); return; }
+      add(pre.id, d, pass, ok(null, d));
+      add(post.id, day(s.due, 6 + (i % 3)), ai('pass', 'ผิวคอนกรีตเรียบร้อย ไม่พบโพรง'));
+    });
+  };
+  done(st('gbeam'), { issue: 4, issueText: 'ระยะเหล็กปลอกช่วงปลายคานดูห่างเท่ากลางคาน', issueList: ['เหล็กปลอกปลายคานควรถี่กว่ากลางคาน ตรวจระยะจริง'], missingPost: 9 });
+  done(st('slab1'), { issue: -1, missingPost: 3 });
+  const c1 = st('col1');
+  if (c1) {
+    add('col1:ticket', day(c1.due, 3), ai('pass', 'ใบส่งคอนกรีต 240 ksc 3 คิว'), ok(null, day(c1.due, 3)));
+    c1.members.forEach((m, i) => {
+      const [pre, post] = m.items, d = day(c1.due, 1 + (i % 3));
+      if (i < 10) { add(pre.id, d, pass, ok(null, d)); add(post.id, day(c1.due, 5), ai('pass', 'เสาดิ่ง ผิวเรียบ')); }
+      else if (i < 13) add(pre.id, d, pass);                                         // รอวิศวกรยืนยัน
+      else if (i === 13) add(pre.id, d, pass, null, ['เวลาในมือถือไม่ตรงกับเวลาระบบ']);
+    });
+  }
+  const b2 = st('beam2');
+  if (b2) b2.members.slice(0, 12).forEach((m, i) => add(m.items[0].id, day(b2.due, 1 + (i % 3)), pass, i < 6 ? ok(null, day(b2.due, 3)) : null));
+  const s2 = st('slab2');
+  if (s2) s2.members.slice(0, 3).forEach((m, i) => add(m.items[0].id, day(s2.due, 3), pass));
+
   window.QC_SAMPLE = P;
 })();

@@ -25,7 +25,12 @@
   function statusOf(itemId, photos) {
     const x = index[itemId]; if (!x) return 'gray';
     const ps = photosOf(itemId, photos);
-    if (!ps.length) return x.stage.due <= today() ? 'red' : 'gray';
+    if (!ps.length) {
+      // รูป "หลังเท/หลังถอดแบบ" ถึงกำหนดเมื่อรายการ "ก่อน" ผ่านแล้วเท่านั้น
+      const pre = itemId.endsWith(':post') && itemId.replace(/:post$/, ':pre');
+      if (pre && index[pre] && statusOf(pre, photos) !== 'green') return 'gray';
+      return x.stage.due <= today() ? 'red' : 'gray';
+    }
     const p = ps[0];
     if (p.review) return p.review.status === 'approved' ? 'green' : 'yellow';
     const v = p.ai && p.ai.verdict;
@@ -156,12 +161,25 @@
       g += `<line x1="${pad - 6}" y1="${Z(z)}" x2="${W - 4}" y2="${Z(z)}" class="kp-grid"/><circle cx="14" cy="${Z(z)}" r="11" class="kp-bub"/><text x="14" y="${Z(z) + 4}" class="kp-bt">${n}</text>`;
     });
     const minS = stage.id === 'footing' ? 0.95 : 0.7;
-    stage.members.forEach(m => {
-      const st = memberStatus(m, photos), w = Math.max(m.w, minS) * S, d = Math.max(m.d, minS) * S;
-      const sel = m.id === selected ? ' kp-sel' : '';
-      g += `<g class="kp-m${sel}" data-m="${m.id}" tabindex="0" role="button" aria-label="${m.label} ${STATUS[st].label}">
-        <rect x="${X(m.x) - w / 2}" y="${Z(m.z) - d / 2}" width="${w}" height="${d}" rx="5" fill="${STATUS[st].color}"/>
-        <text x="${X(m.x)}" y="${Z(m.z) + 4}" class="kp-mt">${m.label.split(' ')[1]}</text></g>`;
+    // พื้นวาดก่อน (อยู่ล่างสุด) แล้วคาน แล้วฐาน/เสา
+    const rank = m => m.shape === 'area' ? 0 : m.shape === 'line' ? 1 : 2;
+    [...stage.members].sort((a, b) => rank(a) - rank(b)).forEach(m => {
+      const st = memberStatus(m, photos), col = STATUS[st].color, isSel = m.id === selected;
+      const head = `<g class="kp-m${isSel ? ' kp-sel' : ''}" data-m="${m.id}" tabindex="0" role="button" aria-label="${esc(m.label)} ${STATUS[st].label}"><title>${esc(m.label)}</title>`;
+      if (m.shape === 'line') {
+        const w = Math.max(m.w || 0.2, 0.24) * S, a = [X(m.x1), Z(m.z1), X(m.x2), Z(m.z2)];
+        g += head + (isSel ? `<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="#0b0b0b" stroke-width="${w + 7}"/>` : '')
+          + `<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" class="kp-hit"/>`
+          + `<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="${w}" class="kp-v"/></g>`;
+      } else if (m.shape === 'area') {
+        const x = X(Math.min(m.x1, m.x2)), y = Z(Math.min(m.z1, m.z2)), w = Math.abs(m.x2 - m.x1) * S, h = Math.abs(m.z2 - m.z1) * S;
+        g += head + `<rect x="${x + 2}" y="${y + 2}" width="${Math.max(w - 4, 4)}" height="${Math.max(h - 4, 4)}" rx="4" fill="${col}" fill-opacity=".78"/>`
+          + (w > 50 && h > 26 ? `<text x="${x + w / 2}" y="${y + h / 2 + 4}" class="kp-mt kp-sm">${esc(m.id)}</text>` : '') + '</g>';
+      } else {
+        const w = Math.max(m.w, minS) * S, d = Math.max(m.d, minS) * S;
+        g += head + `<rect x="${X(m.x) - w / 2}" y="${Z(m.z) - d / 2}" width="${w}" height="${d}" rx="5" fill="${col}"/>
+          <text x="${X(m.x)}" y="${Z(m.z) + 4}" class="kp-mt">${esc(m.label.split(' ')[1])}</text></g>`;
+      }
     });
     return `<svg viewBox="0 0 ${W} ${H}" class="kp" role="group" aria-label="ผังตำแหน่ง ${stage.name}">${g}</svg>`;
   }
