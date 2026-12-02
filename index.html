@@ -906,7 +906,9 @@ function build() {
   $('links').innerHTML = `
     <a class="link-btn" href="${esc(R.links.model3d)}"><span class="i">◧</span><span>โมเดลบ้าน 3 มิติ<small>ดูลำดับการก่อสร้าง</small></span></a>
     <a class="link-btn" href="${esc(R.links.boq)}"><span class="i">≡</span><span>BOQ / รายการวัสดุ<small>ดาวน์โหลดไฟล์ Excel</small></span></a>
-    <a class="link-btn" href="materials.html"><span class="i">▣</span><span>วัสดุที่เจ้าของงานจัดซื้อ<small>เลือกสเป๊ก · ชำระเงิน · เข้าหน้างาน</small></span></a>`;
+    <a class="link-btn" href="materials.html"><span class="i">▣</span><span>วัสดุที่เจ้าของงานจัดซื้อ<small>เลือกสเป๊ก · ชำระเงิน · เข้าหน้างาน</small></span></a>
+    <a class="link-btn" href="qc.html"><span class="i">✓</span><span>QC งานก่อสร้าง<small>รูปทุกจุดตรวจ · ผล AI · วิศวกรยืนยัน</small></span></a>
+    <a class="link-btn" href="capture.html"><span class="i">◉</span><span>บันทึกรูปหน้างาน<small>สำหรับทีมหน้างาน / ผู้รับเหมา</small></span></a>`;
 
   $('foot').innerHTML = `${esc(P.contractor)} · ${esc(P.location)} · เริ่ม ${fmtDate(P.start)} – สิ้นสุดตามแผน ${fmtDate(P.end)}<br>รายงานนี้สร้างอัตโนมัติจากภาพกล้องและโดรน และตรวจทานโดยผู้ควบคุมงาน`;
 

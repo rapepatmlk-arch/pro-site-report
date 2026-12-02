@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17489a">
+<title>QC งานก่อสร้าง · PRO-CON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="data/qc.css">
+<style>
+  .stage-rows { display: grid; gap: 10px; margin-top: 14px; }
+  .srow .top { display: flex; justify-content: space-between; font-size: 13.5px; }
+  .srow .bar { margin-top: 6px; }
+  .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .todo button { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 14px; }
+  .todo small { color: var(--text-3); display: block; font-size: 12px; }
+  .sel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .sel-head h2 { margin: 0; }
+  .more { font-size: 13px; color: var(--text-2); }
+  .eng { display: none; }
+  body.engineer .eng { display: flex; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="logo" href="index.html" aria-label="กลับหน้ารายงาน">PRO<br>CON</a>
+    <div class="top-text">
+      <h1>QC งานก่อสร้าง</h1>
+      <p id="pName"></p>
+    </div>
+    <button class="pill-btn" id="roleBtn" type="button" aria-pressed="false">โหมดวิศวกร</button>
+  </div>
+</header>
+
+<main class="two">
+  <div class="banner span-all" id="modeBanner" hidden></div>
+
+  <section class="card span-all">
+    <h2>สรุปสถานะ QC</h2>
+    <p class="sub">นับจากทุกรายการที่ต้องถ่ายรูป · AI คัดกรองเบื้องต้น วิศวกรเป็นผู้ยืนยันจุดสำคัญ</p>
+    <div class="counts" id="counts"></div>
+    <div class="stage-rows" id="stageRows"></div>
+  </section>
+
+  <section class="card span-all" id="todoCard">
+    <h2>ต้องดำเนินการ</h2>
+    <p class="sub">เรียงจากเร่งด่วนที่สุด</p>
+    <ul class="todo" id="todo"></ul>
+  </section>
+
+  <section class="card">
+    <div class="tabs" id="tabs" role="tablist" aria-label="หมวดงาน"></div>
+    <p class="sub" style="margin:10px 0 8px">แตะตำแหน่งบนผังเพื่อดูรูปและผลตรวจ</p>
+    <div class="kp-wrap" id="kp"></div>
+    <div class="legend" id="legend" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card" id="detail"></section>
+</main>
+
+<footer>ทีมหน้างานบันทึกรูปผ่าน <a href="capture.html">แอปบันทึกรูปหน้างาน</a> · ผลของ AI เป็นการคัดกรองเบื้องต้น การรับรองเป็นของวิศวกรผู้ตรวจ</footer>
+
+<dialog class="dlg" id="revDlg">
+  <form method="dialog">
+    <h3 id="rTitle"></h3>
+    <p id="rItem"></p>
+    <label for="rStatus">ผลการตรวจ</label>
+    <select id="rStatus"><option value="approved">✓ ผ่าน</option><option value="issue">! พบปัญหา ต้องแก้ไข</option></select>
+    <label for="rNote">หมายเหตุ</label>
+    <textarea id="rNote" rows="3" maxlength="300" placeholder="เช่น เพิ่มลูกปูนรองเหล็กให้ครบก่อนเท"></textarea>
+    <label for="rBy">ชื่อวิศวกร</label>
+    <input id="rBy" maxlength="60" required>
+    <div class="row"><button class="btn" value="cancel">ยกเลิก</button><button class="btn pri" value="ok">บันทึกผลตรวจ</button></div>
+  </form>
+</dialog>
+
+<dialog class="lb" id="lb"><img id="lbImg" alt=""><p id="lbCap"></p></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  ['qc-config', 'qc-plan', 'qc-sample', 'qc-core'].forEach(f => document.write('<script src="data/' + f + '.js?t=' + Date.now() + '"><\/script>'));
+</script>
+<script>
+(function () {
+  const Q = window.QC, $ = id => document.getElementById(id), esc = Q.esc, S = Q.STATUS;
+  $('pName').textContent = Q.plan.project;
+  if (!Q.remote) { $('modeBanner').hidden = false; $('modeBanner').innerHTML = '<b>โหมดทดลอง:</b> แสดงข้อมูลตัวอย่าง + รูปที่ถ่ายจากแอปบันทึกรูปในเครื่องนี้ · ยังไม่ได้เชื่อมระบบกลางและ AI'; }
+  let photos = [], stage = Q.plan.stages[0], sel = null;
+  let tt; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3000); };
+
+  // โหมดวิศวกร
+  const engKey = 'procon.qc.eng';
+  const setEng = on => { document.body.classList.toggle('engineer', on); $('roleBtn').setAttribute('aria-pressed', on); $('roleBtn').textContent = on ? '✓ โหมดวิศวกร' : 'โหมดวิศวกร'; localStorage.setItem(engKey, on ? '1' : ''); };
+  $('roleBtn').onclick = () => setEng(!document.body.classList.contains('engineer'));
+  setEng(!!localStorage.getItem(engKey));
+
+  $('legend').innerHTML = Object.entries(S).map(([k, s]) => `<span><span class="dot" style="background:${s.color}"></span>${s.label}</span>`).join('');
+
+  function renderSummary() {
+    const c = Q.counts(null, photos);
+    $('counts').innerHTML = ['red', 'yellow', 'wait', 'green'].map(k =>
+      `<div class="c" style="box-shadow: inset 3px 0 0 ${S[k].color}"><b class="num">${c[k]}</b><span>${S[k].label}</span></div>`).join('');
+    $('stageRows').innerHTML = Q.plan.stages.map(st => {
+      const k = Q.counts(st, photos), due = k.total - k.gray;
+      return `<div class="srow"><div class="top"><span>${esc(st.name)}</span><span class="num">ผ่าน ${k.green}/${k.total}${k.gray ? ` · ยังไม่ถึงขั้นตอน ${k.gray}` : ''}</span></div>
+        <div class="bar" role="img" aria-label="${esc(st.name)} ผ่าน ${k.green} จาก ${k.total}">${['green', 'wait', 'yellow', 'red', 'gray'].map(s => k[s] ? `<i style="flex:${k[s]};background:${S[s].color}"></i>` : '').join('')}</div></div>`;
+    }).join('');
+    // ต้องดำเนินการ
+    const list = [];
+    Q.plan.stages.forEach(st => {
+      st.general.forEach(it => list.push({ st, m: null, it }));
+      st.members.forEach(m => m.items.forEach(it => list.push({ st, m, it })));
+    });
+    const todo = list.map(x => ({ ...x, s: Q.statusOf(x.it.id, photos) })).filter(x => ['red', 'yellow', 'wait'].includes(x.s))
+      .sort((a, b) => ({ yellow: 0, wait: 1, red: 2 })[a.s] - ({ yellow: 0, wait: 1, red: 2 })[b.s]);   // ปัญหาก่อน แล้วรอยืนยัน แล้วขาดรูป
+    $('todo').innerHTML = todo.length ? todo.slice(0, 8).map(x => `<li><button type="button" data-go="${esc(x.st.id)}|${esc(x.m ? x.m.id : '')}">
+      <span><b>${esc(x.m ? x.m.label : x.st.name)}</b><small>${esc(x.it.label)}</small></span><span class="chip ${x.s}">${S[x.s].label}</span></button></li>`).join('')
+      + (todo.length > 8 ? `<li class="more">และอีก ${todo.length - 8} รายการ · ดูได้จากผังด้านล่าง</li>` : '')
+      : '<li class="empty">✓ ไม่มีรายการค้าง</li>';
+  }
+
+  function photoBlock(it) {
+    const st = Q.statusOf(it.id, photos), ps = Q.photosOf(it.id, photos), p = ps[0];
+    const gps = p ? (p.lat != null ? `GPS ±${p.acc ?? '?'} ม.` : 'ไม่มี GPS') : '';
+    return `<div class="it">
+      <div class="it-head"><div><b>${esc(it.label)}</b>${it.critical ? '<small class="crit">จุดสำคัญ · ต้องให้วิศวกรยืนยัน</small>' : ''}</div><span class="chip ${st}">${S[st].label}</span></div>
+      ${ps.length ? `<div class="photos">${ps.map((x, i) => `<button type="button" class="ph" data-p="${esc(x.id)}" aria-label="ดูรูป ${i + 1}">${x.url ? `<img src="${esc(x.url)}" alt="" loading="lazy">` : '<span class="ph-s">ภาพตัวอย่าง</span>'}</button>`).join('')}</div>
+        <div class="meta">ล่าสุด ${Q.fmt(p.at)} · ${esc(p.by || '')} · ${gps}${ps.length > 1 ? ` · ทั้งหมด ${ps.length} รูป` : ''}</div>` : '<div class="meta">ยังไม่มีรูป</div>'}
+      ${p && p.ai ? `<div class="ai"><b>${esc(Q.AIV[p.ai.verdict] || 'AI')}</b> · ${esc(p.ai.summary_th || '')}${(p.ai.concerns || []).length ? `<ul>${p.ai.concerns.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}</div>` : ''}
+      ${p && p.flags && p.flags.length ? `<div class="flags">⚠ ${p.flags.map(esc).join(' · ')}</div>` : ''}
+      ${p && p.review ? `<div class="rev">${p.review.status === 'approved' ? '✓ ยืนยันผ่าน' : '! แจ้งปัญหา'} โดย ${esc(p.review.by)} · ${Q.fmt(p.review.at)}${p.review.note ? ' · ' + esc(p.review.note) : ''}</div>` : ''}
+      ${p ? `<div class="acts eng"><button type="button" class="btn ok" data-rev="${esc(p.id)}" data-s="approved">✓ ยืนยันผ่าน</button><button type="button" class="btn warn" data-rev="${esc(p.id)}" data-s="issue">! พบปัญหา</button></div>` : ''}
+    </div>`;
+  }
+
+  function render() {
+    renderSummary();
+    $('tabs').innerHTML = Q.plan.stages.map(s => `<button type="button" role="tab" aria-selected="${s === stage}" data-st="${s.id}">${esc(s.name)}</button>`).join('');
+    $('kp').innerHTML = Q.keyplan(stage, photos, sel && sel.id);
+    const m = sel;
+    $('detail').innerHTML = m
+      ? `<div class="sel-head"><h2>${esc(m.label)}</h2><span><a class="btn" href="capture.html#m=${encodeURIComponent(m.id)}">📷 เปิดในแอปถ่ายรูป</a> <button class="btn" type="button" id="backAll">รายการรวม</button></span></div><p class="sub">${esc(m.spec)}</p><div class="items">${m.items.map(photoBlock).join('')}</div>`
+      : `<h2>รายการรวม · ${esc(stage.name)}</h2><p class="sub">เอกสารและรูปที่ใช้ทั้งหมวด · แตะตำแหน่งบนผังเพื่อดูรายต้น</p><div class="items">${stage.general.map(photoBlock).join('')}</div>`;
+    if ($('backAll')) $('backAll').onclick = () => { sel = null; render(); };
+  }
+
+  document.addEventListener('click', e => {
+    const tab = e.target.closest('[data-st]');
+    if (tab) { stage = Q.plan.stages.find(s => s.id === tab.dataset.st); sel = null; render(); return; }
+    const g = e.target.closest('[data-m]');
+    if (g) { sel = stage.members.find(m => m.id === g.dataset.m); render(); if (innerWidth < 900) $('detail').scrollIntoView({ behavior: 'smooth' }); return; }
+    const go = e.target.closest('[data-go]');
+    if (go) {
+      const [sid, mid] = go.dataset.go.split('|');
+      stage = Q.plan.stages.find(s => s.id === sid); sel = mid ? stage.members.find(m => m.id === mid) : null; render();
+      $('detail').scrollIntoView({ behavior: 'smooth' }); return;
+    }
+    const ph = e.target.closest('[data-p]');
+    if (ph) {
+      const p = photos.find(x => x.id === ph.dataset.p); if (!p) return;
+      if (!p.url) { toast('ข้อมูลตัวอย่าง ไม่มีไฟล์รูปจริง'); return; }
+      $('lbImg').src = p.url; $('lbCap').textContent = `${Q.label(p.itemId)} · ${Q.fmt(p.at)} · ${p.by || ''}`; $('lb').showModal(); return;
+    }
+    const rv = e.target.closest('[data-rev]');
+    if (rv) {
+      const p = photos.find(x => x.id === rv.dataset.rev); if (!p) return;
+      $('rTitle').textContent = 'บันทึกผลตรวจ'; $('rItem').textContent = Q.label(p.itemId);
+      $('rStatus').value = rv.dataset.s; $('rNote').value = ''; $('rBy').value = localStorage.getItem('procon.qc.engname') || '';
+      const dlg = $('revDlg'); dlg.showModal();
+      dlg.addEventListener('close', async () => {
+        if (dlg.returnValue !== 'ok' || !$('rBy').value.trim()) return;
+        localStorage.setItem('procon.qc.engname', $('rBy').value.trim());
+        try { await Q.review(p, $('rStatus').value, $('rNote').value.trim(), $('rBy').value.trim());
+          if (Q.remote) photos = await Q.load(); render(); toast('บันทึกผลตรวจแล้ว'); }
+        catch (err) { toast('บันทึกไม่สำเร็จ: ' + err.message); }
+      }, { once: true });
+    }
+  });
+  $('kp').addEventListener('keydown', e => { const g = e.target.closest('[data-m]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+  $('lb').addEventListener('click', () => $('lb').close());
+
+  render();
+  const refresh = () => Q.load().then(p => { photos = Q.applyLocalReviews(p); render(); }).catch(err => toast('โหลดข้อมูลไม่สำเร็จ: ' + err.message));
+  refresh();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+})();
+</script>
+</body>
+</html>
